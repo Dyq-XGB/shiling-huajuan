@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>诗灵画卷 · 一至九年级古诗文养成系统</title>
+<style>
+  :root {
+    --paper: #f7f3e8;
+    --paper-card: #fcfaf2;
+    --paper-deep: #ede6d3;
+    --ink: #2b2723;
+    --ink-light: #6b6359;
+    --cyan: #2f5d62;
+    --cyan-light: #e4eeec;
+    --vermilion: #b83b2a;
+    --vermilion-light: #fbeae7;
+    --gold: #b88a28;
+    --gold-light: #fbf4e0;
+    --green: #3b7a57;
+    --green-light: #e6f3eb;
+    --border: #dfd6c3;
+    --shadow: 0 6px 20px rgba(43, 39, 35, 0.07);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(rgba(47, 93, 98, 0.04) 1px, transparent 1px),
+      radial-gradient(rgba(184, 59, 42, 0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Serif SC", serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, input, select { font-family: inherit; }
+
+  /* 顶部导航 */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(252, 250, 242, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-seal {
+    width: 34px; height: 34px; border-radius: 6px;
+    background: var(--vermilion); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35);
+    letter-spacing: 0;
+  }
+  .brand-title { font-size: 19px; font-weight: 800; letter-spacing: 2px; color: var(--ink); }
+  .brand-sub { font-size: 11px; color: var(--ink-light); letter-spacing: 1px; }
+
+  .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-btn {
+    border: 1px solid transparent; background: transparent;
+    color: var(--ink-light); padding: 8px 14px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; cursor: pointer; transition: all .2s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .nav-btn:hover { background: var(--paper-deep); color: var(--ink); }
+  .nav-btn.active {
+    background: var(--cyan); color: #fff;
+    box-shadow: 0 3px 10px rgba(47, 93, 98, 0.25);
+  }
+  .badge-num {
+    background: var(--vermilion); color: #fff; font-size: 11px;
+    padding: 1px 6px; border-radius: 99px; font-weight: 700;
+  }
+
+  .status-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: var(--paper-deep); border: 1px solid var(--border);
+    padding: 5px 11px; border-radius: 99px; font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .pill-btn { cursor: pointer; background: var(--paper-card); transition: .2s; }
+  .pill-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  /* 主容器 */
+  .container { max-width: 1180px; margin: 0 auto; padding: 18px 16px 110px; }
+  .view { display: none; animation: fadeIn .25s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* 通用卡片 */
+  .card {
+    background: var(--paper-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 16px; font-weight: 800; color: var(--cyan);
+    margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+
+  /* 按钮体系 */
+  .btn {
+    border: 1px solid var(--border); background: var(--paper-card); color: var(--ink);
+    padding: 9px 16px; border-radius: 10px; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+  .btn-primary:hover { background: #244a4e; color: #fff; }
+  .btn-danger { background: var(--vermilion); color: #fff; border-color: var(--vermilion); }
+  .btn-danger:hover { background: #992e20; color: #fff; }
+  .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-success:hover { background: #2e6346; color: #fff; }
+  .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 8px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* 朱砂「斩」印章按钮 */
+  .btn-zhan {
+    border: 2px solid var(--vermilion); color: var(--vermilion);
+    background: var(--vermilion-light); font-weight: 900;
+    width: 38px; height: 38px; padding: 0; border-radius: 8px;
+    font-size: 18px; cursor: pointer; transition: .15s;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 0 1px rgba(184,59,42,0.2);
+  }
+  .btn-zhan:hover { background: var(--vermilion); color: #fff; transform: rotate(-6deg) scale(1.06); }
+  .btn-zhan-sm { width: 30px; height: 30px; font-size: 14px; border-radius: 6px; }
+
+  /* 年级与设置栏 */
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .grade-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip {
+    padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--paper); color: var(--ink-light);
+    cursor: pointer; transition: .15s; user-select: none;
+  }
+  .chip.active { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+
+  /* 平板横屏双栏刷题布局 */
+  .quiz-layout {
+    display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start;
+  }
+  @media (min-width: 860px) {
+    .quiz-layout.split-mode {
+      grid-template-columns: 1fr 1.15fr;
+    }
+  }
+
+  .progress-bar-wrap {
+    height: 8px; background: var(--paper-deep); border-radius: 99px; overflow: hidden; margin-bottom: 12px;
+  }
+  .progress-bar-fill {
+    height: 100%; background: linear-gradient(90deg, var(--cyan), var(--gold)); transition: width .3s ease;
+  }
+  .stage-tag {
+    display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    background: var(--cyan-light); color: var(--cyan);
+  }
+  .stage-tag.review { background: var(--vermilion-light); color: var(--vermilion); }
+  .stage-tag.due { background: var(--gold-light); color: var(--gold); }
+
+  .prompt-box {
+    background: var(--paper); border: 1px dashed var(--border); border-radius: 12px;
+    padding: 22px 18px; margin: 14px 0; text-align: center;
+  }
+  .prompt-line { font-size: 22px; font-weight: 700; line-height: 1.7; letter-spacing: 2px; color: var(--ink); }
+  .prompt-blank {
+    display: inline-block; min-width: 150px; border-bottom: 2px solid var(--cyan);
+    color: var(--cyan); padding: 0 8px; margin: 4px 2px; font-weight: 800;
+  }
+  .prompt-hint { font-size: 13px; color: var(--ink-light); margin-top: 8px; }
+
+  /* 答题模式切换条 */
+  .mode-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .mode-btn {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--paper); color: var(--ink-light); font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .mode-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* B方案：宣纸手写草稿纸 */
+  .canvas-wrap {
+    position: relative; background: #fbf8ef;
+    border: 2px solid var(--border); border-radius: 12px; overflow: hidden;
+    background-image:
+      linear-gradient(rgba(184, 138, 40, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(184, 138, 40, 0.14) 1px, transparent 1px);
+    background-size: 40px 40px;
+    touch-action: none;
+  }
+  .draw-canvas { display: block; width: 100%; height: 290px; cursor: crosshair; touch-action: none; }
+  .canvas-tools {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 10px; flex-wrap: wrap;
+  }
+
+  /* A方案：田字格单字手写识别 */
+  .hanzi-grid-box { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .tianzige-wrap {
+    position: relative; width: 220px; height: 220px;
+    background: #fffdf7; border: 2px solid var(--vermilion); border-radius: 10px;
+    touch-action: none;
+  }
+  .tianzige-wrap::before {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
+    border-left: 1px dashed rgba(184,59,42,0.35); pointer-events: none;
+  }
+  .tianzige-wrap::after {
+    content: ""; position: absolute; top: 50%; left: 0; right: 0;
+    border-top: 1px dashed rgba(184,59,42,0.35); pointer-events: none;
+  }
+  .tianzige-canvas { width: 220px; height: 220px; display: block; cursor: crosshair; touch-action: none; }
+  .cand-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 44px; }
+  .cand-char {
+    width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--cyan);
+    background: var(--cyan-light); color: var(--ink); font-size: 20px; font-weight: 700;
+    cursor: pointer; display: grid; place-items: center;
+  }
+  .cand-char:hover { background: var(--cyan); color: #fff; }
+  .composed-input {
+    width: 100%; padding: 10px 14px; font-size: 18px; letter-spacing: 3px; text-align: center;
+    border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--ink);
+  }
+
+  .voice-box {
+    display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 8px;
+  }
+  .voice-mic-btn {
+    width: 82px; height: 82px; border-radius: 50%; border: 3px solid var(--cyan);
+    background: var(--cyan-light); color: var(--cyan); font-size: 32px;
+    cursor: pointer; display: grid; place-items: center; transition: .2s;
+    box-shadow: 0 6px 16px rgba(47, 93, 98, 0.18);
+  }
+  .voice-mic-btn.recording {
+    background: var(--vermilion); border-color: var(--vermilion); color: #fff;
+    animation: pulseMic 1.1s infinite;
+  }
+  @keyframes pulseMic {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(184,59,42,0.55); transform: scale(1); }
+    50% { box-shadow: 0 0 0 14px rgba(184,59,42,0); transform: scale(1.06); }
+  }
+
+  /* 点字成诗 */
+  .tile-pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  .char-tile {
+    width: 46px; height: 46px; border-radius: 10px; border: 1px solid var(--border);
+    background: #fff; font-size: 20px; font-weight: 700; color: var(--ink);
+    cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: .12s;
+  }
+  .char-tile:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .char-tile.used { opacity: 0.28; pointer-events: none; }
+  .char-slot-bar {
+    min-height: 52px; padding: 8px 12px; border-radius: 10px; background: #fff;
+    border: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center;
+  }
+  .slot-pill {
+    padding: 4px 10px; background: var(--cyan-light); color: var(--cyan);
+    border-radius: 8px; font-size: 19px; font-weight: 700; cursor: pointer;
+  }
+
+  /* 文言文选择题 */
+  .opt-list { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+  .opt-btn {
+    text-align: left; padding: 14px 16px; border-radius: 10px;
+    border: 1px solid var(--border); background: #fff; font-size: 15px; line-height: 1.5;
+    cursor: pointer; transition: .15s; color: var(--ink);
+  }
+  .opt-btn:hover { border-color: var(--cyan); background: var(--cyan-light); }
+  .opt-btn.correct { background: var(--green-light); border-color: var(--green); color: #1d4d31; font-weight: 700; }
+  .opt-btn.wrong { background: var(--vermilion-light); border-color: var(--vermilion); color: var(--vermilion); }
+
+  /* 反馈区（渐进展开） */
+  .feedback-box {
+    margin-top: 14px; padding: 16px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--paper); display: none;
+  }
+  .feedback-box.show { display: block; animation: fadeIn .2s ease; }
+  .feedback-box.ok { border-color: var(--green); background: var(--green-light); }
+  .feedback-box.err { border-color: var(--vermilion); background: var(--vermilion-light); }
+  .fb-ans { font-size: 19px; font-weight: 800; margin: 6px 0; letter-spacing: 1px; }
+  .fb-source { font-size: 14px; color: var(--cyan); font-weight: 700; margin: 4px 0; }
+  .fb-note { font-size: 14px; color: var(--ink); line-height: 1.65; margin: 6px 0; }
+  .expand-panel {
+    margin-top: 10px; padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.85);
+    border: 1px solid var(--border); white-space: pre-wrap; line-height: 1.8; font-size: 15px; display: none;
+  }
+  .expand-panel.open { display: block; }
+
+  /* 错题本列表 */
+  .sub-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .mistake-item {
+    border: 1px solid var(--border); background: #fff; border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+  }
+  .m-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+  .m-tag.learning { background: var(--vermilion-light); color: var(--vermilion); }
+  .m-tag.familiar { background: var(--green-light); color: var(--green); }
+  .m-tag.due { background: var(--gold-light); color: var(--gold); }
+
+  /* 古诗检索库 */
+  .search-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .search-input {
+    flex: 1; min-width: 220px; padding: 11px 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: #fff; font-size: 15px;
+  }
+  .poem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .poem-card {
+    border: 1px solid var(--border); background: #fff; border-radius: 12px; padding: 14px;
+    cursor: pointer; transition: .15s; position: relative;
+  }
+  .poem-card:hover { border-color: var(--cyan); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .poem-card.zhaned { opacity: 0.55; background: var(--paper-deep); }
+  .poem-snippet {
+    font-size: 13px; color: var(--ink-light); margin-top: 6px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* 宠物乐园 & 图鉴 & 复古像素蛋 */
+  .garden-stage {
+    position: relative; width: 100%; height: 340px; border-radius: 16px; overflow: hidden;
+    border: 2px solid var(--border);
+    background: linear-gradient(180deg, #dcebe6 0%, #eef4ea 52%, #cfe0c2 52%, #b9d2a7 100%);
+    margin-bottom: 16px;
+  }
+  .garden-hill {
+    position: absolute; bottom: 44%; left: -10%; width: 65%; height: 90px;
+    background: rgba(47, 93, 98, 0.14); border-radius: 50%;
+  }
+  .garden-hill2 {
+    position: absolute; bottom: 44%; right: -8%; width: 55%; height: 110px;
+    background: rgba(47, 93, 98, 0.1); border-radius: 50%;
+  }
+  .garden-pet {
+    position: absolute; cursor: pointer; user-select: none;
+    display: flex; flex-direction: column; align-items: center;
+    transition: left 2.4s linear, top 2.4s linear;
+  }
+  .garden-pet img {
+    height: 74px; width: auto; image-rendering: pixelated;
+    filter: drop-shadow(0 6px 4px rgba(0,0,0,0.18));
+    transition: transform .2s;
+  }
+  .garden-pet.flip img { transform: scaleX(-1); }
+  .garden-pet.hop img { animation: petHop .45s ease; }
+  @keyframes petHop {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(-18px) scale(1.08); }
+  }
+  .garden-pet.flip.hop img { animation: petHopFlip .45s ease; }
+  @keyframes petHopFlip {
+    0%, 100% { transform: scaleX(-1) translateY(0); }
+    45% { transform: scaleX(-1) translateY(-18px) scale(1.08); }
+  }
+  .pet-name-tag {
+    background: rgba(255,255,255,0.88); padding: 2px 8px; border-radius: 99px;
+    font-size: 11px; font-weight: 700; margin-top: 2px; border: 1px solid var(--border);
+  }
+  .float-particle {
+    position: absolute; pointer-events: none; font-size: 16px; font-weight: 800;
+    animation: floatUp 1.1s ease forwards; z-index: 15; white-space: nowrap;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(0.9); }
+    100% { opacity: 0; transform: translateY(-48px) scale(1.15); }
+  }
+
+  .pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .pet-card {
+    border: 1px solid var(--border); background: #fff; border-radius: 12px; padding: 14px;
+    text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .pet-card img { height: 72px; width: auto; image-rendering: pixelated; }
+  .pet-card.locked img { filter: brightness(0) opacity(0.28); }
+  .exp-bar { width: 100%; height: 7px; background: var(--paper-deep); border-radius: 99px; overflow: hidden; }
+  .exp-fill { height: 100%; background: var(--gold); transition: width .3s; }
+
+  /* 复古宝可梦像素蛋样式 */
+  .pixel-egg-wrap {
+    width: 68px; height: 68px; display: grid; place-items: center;
+    background: radial-gradient(circle, #f7f1de 0%, transparent 72%);
+  }
+  .pixel-egg-svg {
+    width: 58px; height: 58px; image-rendering: pixelated;
+    filter: drop-shadow(0 4px 3px rgba(43,39,35,0.22));
+    transition: transform .2s;
+  }
+  .pet-card:hover .pixel-egg-svg, .egg-wobble {
+    animation: eggWobble 0.9s ease-in-out infinite;
+  }
+  @keyframes eggWobble {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    20% { transform: rotate(-9deg) translateY(-3px); }
+    40% { transform: rotate(9deg) translateY(-2px); }
+    60% { transform: rotate(-5deg) translateY(0); }
+    80% { transform: rotate(4deg) translateY(0); }
+  }
+  .redeem-bar {
+    background: var(--paper); border: 2px dashed var(--gold); border-radius: 12px;
+    padding: 12px; margin-bottom: 14px;
+  }
+  .redeem-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+  /* 悬浮陪伴宠（支持点击互动 + 直接悬浮喂食 + 进化） */
+  .floating-companion {
+    position: fixed; right: 20px; bottom: 20px; z-index: 60;
+    display: flex; flex-direction: column; align-items: center; cursor: grab; user-select: none;
+    touch-action: none;
+  }
+  .companion-sprite-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .floating-companion.dragging { cursor: grabbing; }
+  .floating-companion img, .garden-pet img {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .floating-companion img {
+    height: 80px; width: auto; image-rendering: pixelated;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.22));
+    transition: transform .18s;
+    pointer-events: none;
+  }
+  .floating-companion.hop img { animation: compHop .48s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes compHop {
+    0%, 100% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-22px) scale(1.12); }
+    70% { transform: translateY(-4px) scale(0.96); }
+  }
+  .companion-bubble {
+    background: rgba(252,250,242,0.97); border: 1.5px solid var(--cyan); color: var(--ink);
+    padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;
+    max-width: 200px; text-align: center; margin-bottom: 6px; box-shadow: var(--shadow);
+    opacity: 0; transform: translateY(6px); transition: .22s; pointer-events: none;
+  }
+  .companion-bubble.show { opacity: 1; transform: translateY(0); }
+  .companion-dock {
+    display: flex; gap: 5px; align-items: center; margin-top: 4px;
+    background: rgba(252,250,242,0.94); border: 1px solid var(--border);
+    padding: 4px 7px; border-radius: 99px; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  }
+  .comp-mini-btn {
+    border: none; background: var(--paper-deep); color: var(--ink);
+    padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: .15s; white-space: nowrap;
+  }
+  .comp-mini-btn:hover { background: var(--cyan); color: #fff; }
+  .comp-mini-btn.evo { background: var(--gold); color: #fff; animation: pulseGold 1.2s infinite; }
+  @keyframes pulseGold {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(184,138,40,0.6); }
+    50% { box-shadow: 0 0 0 6px rgba(184,138,40,0); }
+  }
+  .comp-mini-exp {
+    width: 72px; height: 5px; background: rgba(0,0,0,0.12); border-radius: 99px;
+    overflow: hidden; margin-top: 2px;
+  }
+  .comp-mini-exp-fill { height: 100%; background: var(--gold); transition: width .3s; }
+
+  /* 弹窗与进化舞台 */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(28, 25, 22, 0.58); z-index: 80;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-mask.open { display: flex; }
+  .modal-box {
+    background: var(--paper-card); border: 2px solid var(--border); border-radius: 16px;
+    max-width: 720px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  }
+  .evo-stage {
+    text-align: center; padding: 28px 16px;
+    background: radial-gradient(circle, #fff8dc 0%, #f5ebd1 65%, #e8dcc0 100%);
+    border-radius: 14px;
+  }
+  .evo-img { height: 120px; image-rendering: pixelated; transition: all .5s; }
+  .evo-flash { filter: brightness(10) drop-shadow(0 0 24px gold); transform: scale(1.25); }
+
+  .toast {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-16px);
+    background: rgba(43,39,35,0.92); color: #fff; padding: 10px 18px; border-radius: 99px;
+    font-size: 14px; font-weight: 600; z-index: 100; opacity: 0; pointer-events: none; transition: .25s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-seal">诗</div>
+    <div>
+      <div class="brand-title">诗灵画卷</div>
+      <div class="brand-sub">部编版 1–9 年级古诗文 · 逢考必过养成</div>
+    </div>
+  </div>
+
+  <nav class="nav-tabs">
+    <button class="nav-btn active" onclick="switchView('quiz')">📜 刷题修炼</button>
+    <button class="nav-btn" onclick="switchView('mistakes')">📕 错题集 <span class="badge-num" id="nav-m-count">0</span></button>
+    <button class="nav-btn" onclick="switchView('library')">🔎 古诗检索</button>
+    <button class="nav-btn" onclick="switchView('garden')">🌿 宠物乐园</button>
+    <button class="nav-btn" onclick="switchView('pokedex')">📖 宠物图鉴</button>
+  </nav>
+
+  <div class="status-pills">
+    <div class="pill" title="连续学习打卡天数">🔥 <span id="stat-streak">0</span>天</div>
+    <div class="pill" title="喂食宠物的诗韵果">🍑 <span id="stat-candy">0</span></div>
+    <div class="pill pill-btn" onclick="openEggModal()">🥚 领蛋/兑换 <span class="badge-num" id="stat-eggs" style="display:none">0</span></div>
+    <div class="pill pill-btn" id="sound-toggle-btn" onclick="toggleSound()">🔊 音效开</div>
+    <div class="pill pill-btn" onclick="openSyncModal()">☁️ 同步与设置</div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== 视图1：刷题修炼 ==================== -->
+  <section id="view-quiz" class="view active">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="filter-bar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <strong style="color:var(--cyan);">考察题型：</strong>
+          <button class="chip active" id="qtype-fill" onclick="setQuizType('fill')">默写填空（诗词+名句）</button>
+          <button class="chip" id="qtype-comp" onclick="setQuizType('comp')">🧠 理解性默写（7–9年级）</button>
+          <button class="chip" id="qtype-prose" onclick="setQuizType('prose')">文言文字词与翻译</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="selectGrades([1,2,3,4,5,6,7,8,9])">全选1–9</button>
+          <button class="btn btn-sm" onclick="selectGrades([1,2,3,4,5,6])">小学1–6</button>
+          <button class="btn btn-sm" onclick="selectGrades([7,8,9])">初中7–9</button>
+          <button class="btn btn-primary btn-sm" onclick="startNewSession()">🎯 开始新一轮（15题+5错题）</button>
+        </div>
+      </div>
+      <div class="grade-chips" id="grade-chips"></div>
+    </div>
+
+    <div id="quiz-body">
+      <div class="card" style="text-align:center; padding:42px 20px;">
+        <div style="font-size:44px; margin-bottom:10px;">🖌️</div>
+        <h2 style="margin:0 0 8px;">准备开启今日诗文修炼</h2>
+        <p style="color:var(--ink-light); margin:0 0 18px;" id="pool-summary">正在载入一至九年级题库…</p>
+        <button class="btn btn-primary" style="font-size:16px; padding:12px 28px;" onclick="startNewSession()">开始本轮 15 题考察</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 视图2：双错题集 ==================== -->
+  <section id="view-mistakes" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>📕 三大独立错题集（做对 2 遍标为“熟悉”，每 3 天复查移出）</span>
+        <button class="btn btn-primary btn-sm" onclick="startDueReviewSession()">⚡ 立即复查到期题目</button>
+      </div>
+      <div class="sub-tabs">
+        <button class="chip active" id="mtab-fill" onclick="switchMistakeTab('fill')">默写填空错题集 (<span id="mcount-fill">0</span>)</button>
+        <button class="chip" id="mtab-comp" onclick="switchMistakeTab('comp')">理解性默写错题集 (<span id="mcount-comp">0</span>)</button>
+        <button class="chip" id="mtab-prose" onclick="switchMistakeTab('prose')">文言文译注错题集 (<span id="mcount-prose">0</span>)</button>
+        <button class="chip" id="mtab-zhan" onclick="switchMistakeTab('zhan')">已「斩」篇目 (<span id="mcount-zhan">0</span>)</button>
+      </div>
+      <div id="mistake-list"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 视图3：古诗检索 ==================== -->
+  <section id="view-library" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>🔎 古诗文检索库（支持诗名、作者、诗句、意象关键词）</span>
+        <span style="font-size:13px; color:var(--ink-light);" id="lib-count">共 0 篇</span>
+      </div>
+      <div class="search-row">
+        <input type="text" id="lib-search" class="search-input" placeholder="输入诗名、作者、任意诗句或意象（如：月、送别、春天、孟子）…" oninput="renderLibrary()" />
+        <select id="lib-grade" class="search-input" style="flex:0 0 140px;" onchange="renderLibrary()">
+          <option value="all">全部年级</option>
+          <option value="1">一年级</option><option value="2">二年级</option><option value="3">三年级</option>
+          <option value="4">四年级</option><option value="5">五年级</option><option value="6">六年级</option>
+          <option value="7">七年级</option><option value="8">八年级</option><option value="9">九年级</option>
+        </select>
+        <select id="lib-type" class="search-input" style="flex:0 0 130px;" onchange="renderLibrary()">
+          <option value="all">全部体裁</option>
+          <option value="poem">古诗词</option>
+          <option value="prose">文言文</option>
+        </select>
+      </div>
+      <div class="poem-grid" id="lib-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 视图4：宠物乐园 ==================== -->
+  <section id="view-garden" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>🌿 水墨宠物乐园（点击宠物互动，投喂诗韵果升级进化）</span>
+        <span style="font-size:13px; color:var(--gold);">🍑 剩余诗韵果：<strong id="garden-candy">0</strong></span>
+      </div>
+      <div class="garden-stage" id="garden-stage">
+        <div class="garden-hill"></div>
+        <div class="garden-hill2"></div>
+      </div>
+      <div class="pet-grid" id="my-pets-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 视图5：宠物图鉴 ==================== -->
+  <section id="view-pokedex" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>📖 宠物图鉴（9 条四阶超级进化线 + 7 天连签彩蛋伊布 8 分支）</span>
+        <span style="font-size:13px; color:var(--ink-light);" id="pokedex-progress">已点亮 0 / 46</span>
+      </div>
+      <div id="pokedex-container"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 悬浮陪伴宠（点击互动 + 直接悬浮喂食 + 进化） -->
+<div class="floating-companion" id="floating-companion" title="可拖动，点击宠物互动，点击下方快捷喂食">
+  <div class="companion-bubble" id="companion-bubble">一起背古诗吧！</div>
+  <div class="companion-sprite-wrap" id="companion-sprite-wrap">
+    <img id="companion-img" src="./img/bulbasaur.gif" alt="陪伴宠" draggable="false" />
+  </div>
+  <div class="comp-mini-exp" title="陪伴宠经验进度"><div class="comp-mini-exp-fill" id="comp-exp-fill" style="width:0%"></div></div>
+  <div class="companion-dock" id="companion-dock" onpointerdown="event.stopPropagation()">
+    <button class="comp-mini-btn" data-nosfx="1" onclick="feedCompanionDirect()">🍑 喂食</button>
+    <button class="comp-mini-btn evo" id="comp-evo-btn" data-nosfx="1" style="display:none" onclick="evoCompanionDirect()">✨ 进化</button>
+  </div>
+</div>
+
+<!-- 通用弹窗（全诗查阅 / 领蛋与兑换码 / 同步设置 / 进化舞台） -->
+<div class="modal-mask" id="modal-mask" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 载入本地 1-9 年级全量古诗文题库 -->
+<script src="./poems/grade1_3.js"></script>
+<script src="./poems/grade4_6.js"></script>
+<script src="./poems/grade7.js"></script>
+<script src="./poems/grade8.js"></script>
+<script src="./poems/grade9.js"></script>
+<script src="./poems/comp_7.js"></script>
+<script src="./poems/comp_8.js"></script>
+<script src="./poems/comp_9.js"></script>
+<script src="./codes.js"></script>
+
+<script>
+// =========================================================================
+// 0. 复古 8-bit / 16-bit 宝可梦风音效合成引擎（零外部音频依赖，离线秒响）
+// =========================================================================
+const SFX = (() => {
+  let ctx = null;
+  function getCtx() {
+    if (!state || !state.soundEnabled) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  }
+  function tone(freq, startOffset, dur, type = "square", gainVal = 0.08, endFreq = null) {
+    const c = getCtx(); if (!c) return;
+    const now = c.currentTime + startOffset;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(c.destination);
+    osc.start(now); osc.stop(now + dur + 0.02);
+  }
+  return {
+    click() {
+      tone(660, 0, 0.045, "triangle", 0.08, 880);
+    },
+    correct() {
+      // 经典答对上升三音（C5 -> E5 -> G5）
+      tone(523.25, 0, 0.09, "square", 0.07);
+      tone(659.25, 0.08, 0.09, "square", 0.07);
+      tone(783.99, 0.16, 0.18, "square", 0.08);
+      tone(1046.5, 0.25, 0.24, "triangle", 0.08);
+    },
+    wrong() {
+      // 经典答错低沉双音
+      tone(240, 0, 0.14, "sawtooth", 0.08, 185);
+      tone(170, 0.14, 0.24, "sawtooth", 0.08, 125);
+    },
+    feed() {
+      // 投喂欢快咀嚼音
+      tone(440, 0, 0.06, "triangle", 0.09, 587);
+      tone(587, 0.08, 0.06, "triangle", 0.09, 784);
+      tone(880, 0.16, 0.14, "square", 0.06);
+    },
+    pet() {
+      // 宠物可爱叫声
+      tone(740, 0, 0.07, "sine", 0.1, 1080);
+      tone(980, 0.08, 0.09, "sine", 0.09, 1240);
+    },
+    zhan() {
+      // 利落一剑「斩」音效
+      tone(920, 0, 0.08, "sawtooth", 0.07, 220);
+      tone(1200, 0.03, 0.12, "triangle", 0.06, 400);
+    },
+    evo() {
+      // 孵化 / 进化凯旋小号
+      const notes = [523, 659, 784, 659, 784, 1046];
+      const times = [0, 0.1, 0.2, 0.32, 0.42, 0.54];
+      const durs  = [0.09, 0.09, 0.11, 0.09, 0.11, 0.35];
+      notes.forEach((n, i) => tone(n, times[i], durs[i], "square", 0.075));
+    }
+  };
+})();
+
+// 全局按钮点击音效（排除自带专属音效的按钮）
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("button, .pill-btn, .poem-card, .slot-pill");
+  if (!target) return;
+  if (target.dataset.nosfx === "1" || target.classList.contains("opt-btn") || target.classList.contains("btn-zhan")) return;
+  SFX.click();
+});
+
+// =========================================================================
+// 1. 宠物图鉴数据 & 复古像素宝可梦蛋 & 专属兑换码
+// =========================================================================
+const PET_LINES = [
+  { id:"bulbasaur", name:"妙蛙种子", type:"normal", code:"POKE-BULBA-001", eggSpot:"#4ea854", eggDark:"#2d7335", stages:[
+    { slug:"bulbasaur", name:"妙蛙种子", req:0 },
+    { slug:"ivysaur", name:"妙蛙草", req:45 },
+    { slug:"venusaur", name:"妙蛙花", req:105 },
+    { slug:"venusaur-mega", name:"超级妙蛙花", req:180 }
+  ]},
+  { id:"charmander", name:"小火龙", type:"normal", code:"POKE-CHAR-004", eggSpot:"#e66c37", eggDark:"#a83e18", stages:[
+    { slug:"charmander", name:"小火龙", req:0 },
+    { slug:"charmeleon", name:"火恐龙", req:45 },
+    { slug:"charizard", name:"喷火龙", req:105 },
+    { slug:"charizard-megax", name:"超级喷火龙X", req:180, branches:[
+      { slug:"charizard-megax", name:"超级喷火龙X" },
+      { slug:"charizard-megay", name:"超级喷火龙Y" }
+    ]}
+  ]},
+  { id:"squirtle", name:"杰尼龟", type:"normal", code:"POKE-SQUIRT-007", eggSpot:"#4d9de0", eggDark:"#2669a3", stages:[
+    { slug:"squirtle", name:"杰尼龟", req:0 },
+    { slug:"wartortle", name:"卡咪龟", req:45 },
+    { slug:"blastoise", name:"水箭龟", req:105 },
+    { slug:"blastoise-mega", name:"超级水箭龟", req:180 }
+  ]},
+  { id:"pichu", name:"皮丘", type:"normal", code:"POKE-PICHU-172", eggSpot:"#e8b828", eggDark:"#b08010", stages:[
+    { slug:"pichu", name:"皮丘", req:0 },
+    { slug:"pikachu", name:"皮卡丘", req:45 },
+    { slug:"raichu", name:"雷丘", req:105 },
+    { slug:"raichu-alola", name:"阿罗拉雷丘", req:180 }
+  ]},
+  { id:"gastly", name:"鬼斯", type:"normal", code:"POKE-GASTLY-092", eggSpot:"#8558a8", eggDark:"#52316e", stages:[
+    { slug:"gastly", name:"鬼斯", req:0 },
+    { slug:"haunter", name:"鬼斯通", req:45 },
+    { slug:"gengar", name:"耿鬼", req:105 },
+    { slug:"gengar-mega", name:"超级耿鬼", req:180 }
+  ]},
+  { id:"ralts", name:"拉鲁拉丝", type:"normal", code:"POKE-RALTS-280", eggSpot:"#64c288", eggDark:"#d1607c", stages:[
+    { slug:"ralts", name:"拉鲁拉丝", req:0 },
+    { slug:"kirlia", name:"奇鲁莉安", req:45 },
+    { slug:"gardevoir", name:"沙奈朵", req:105 },
+    { slug:"gardevoir-mega", name:"超级沙奈朵", req:180 }
+  ]},
+  { id:"larvitar", name:"幼基拉斯", type:"normal", code:"POKE-LARVI-246", eggSpot:"#7b9c49", eggDark:"#4c6927", stages:[
+    { slug:"larvitar", name:"幼基拉斯", req:0 },
+    { slug:"pupitar", name:"沙基拉斯", req:45 },
+    { slug:"tyranitar", name:"班基拉斯", req:105 },
+    { slug:"tyranitar-mega", name:"超级班基拉斯", req:180 }
+  ]},
+  { id:"gible", name:"圆陆鲨", type:"normal", code:"POKE-GIBLE-443", eggSpot:"#4a6fa5", eggDark:"#c94a4a", stages:[
+    { slug:"gible", name:"圆陆鲨", req:0 },
+    { slug:"gabite", name:"尖牙陆鲨", req:45 },
+    { slug:"garchomp", name:"烈咬陆鲨", req:105 },
+    { slug:"garchomp-mega", name:"超级烈咬陆鲨", req:180 }
+  ]},
+  { id:"beldum", name:"铁哑铃", type:"normal", code:"POKE-BELDUM-374", eggSpot:"#568ea6", eggDark:"#335c70", stages:[
+    { slug:"beldum", name:"铁哑铃", req:0 },
+    { slug:"metang", name:"金属怪", req:45 },
+    { slug:"metagross", name:"巨金怪", req:105 },
+    { slug:"metagross-mega", name:"超级巨金怪", req:180 }
+  ]},
+  { id:"eevee", name:"伊布（7天连签彩蛋）", type:"special", code:"POKE-EEVEE-133", eggSpot:"#c98e4b", eggDark:"#8f5a24", stages:[
+    { slug:"eevee", name:"伊布", req:0 },
+    { slug:"sylveon", name:"伊布进化形态", req:60, branches:[
+      { slug:"vaporeon", name:"水伊布" },
+      { slug:"jolteon", name:"雷伊布" },
+      { slug:"flareon", name:"火伊布" },
+      { slug:"espeon", name:"太阳伊布" },
+      { slug:"umbreon", name:"月亮伊布" },
+      { slug:"leafeon", name:"叶伊布" },
+      { slug:"glaceon", name:"冰伊布" },
+      { slug:"sylveon", name:"仙子伊布" }
+    ]}
+  ]}
+];
+
+// 复古 16x16 宝可梦像素蛋 SVG（还原经典 GBA/DS 宝可梦精灵蛋斑点像素画）
+function pixelEggSvg(spot = "#4ea854", dark = "#2d7335", isSpecial = false) {
+  const shell = isSpecial ? "#fff6dc" : "#f7f2df";
+  const shade = isSpecial ? "#e6d4a5" : "#ded6bc";
+  const hi = "#ffffff";
+  return `<svg class="pixel-egg-svg" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+    <!-- 像素黑色轮廓 -->
+    <rect x="6" y="1" width="4" height="1" fill="#2b2723"/>
+    <rect x="5" y="2" width="1" height="1" fill="#2b2723"/><rect x="10" y="2" width="1" height="1" fill="#2b2723"/>
+    <rect x="4" y="3" width="1" height="2" fill="#2b2723"/><rect x="11" y="3" width="1" height="2" fill="#2b2723"/>
+    <rect x="3" y="5" width="1" height="3" fill="#2b2723"/><rect x="12" y="5" width="1" height="3" fill="#2b2723"/>
+    <rect x="2" y="8" width="1" height="4" fill="#2b2723"/><rect x="13" y="8" width="1" height="4" fill="#2b2723"/>
+    <rect x="3" y="12" width="1" height="2" fill="#2b2723"/><rect x="12" y="12" width="1" height="2" fill="#2b2723"/>
+    <rect x="4" y="14" width="2" height="1" fill="#2b2723"/><rect x="10" y="14" width="2" height="1" fill="#2b2723"/>
+    <rect x="6" y="15" width="4" height="1" fill="#2b2723"/>
+    <!-- 蛋壳底色 -->
+    <rect x="6" y="2" width="4" height="1" fill="${shell}"/>
+    <rect x="5" y="3" width="6" height="2" fill="${shell}"/>
+    <rect x="4" y="5" width="8" height="3" fill="${shell}"/>
+    <rect x="3" y="8" width="10" height="4" fill="${shell}"/>
+    <rect x="4" y="12" width="8" height="2" fill="${shell}"/>
+    <rect x="6" y="14" width="4" height="1" fill="${shell}"/>
+    <!-- 右下立体阴影 -->
+    <rect x="11" y="6" width="1" height="2" fill="${shade}"/>
+    <rect x="12" y="8" width="1" height="4" fill="${shade}"/>
+    <rect x="10" y="12" width="2" height="2" fill="${shade}"/>
+    <rect x="6" y="14" width="4" height="1" fill="${shade}"/>
+    <!-- 高光像素点 -->
+    <rect x="6" y="3" width="1" height="1" fill="${hi}"/>
+    <rect x="5" y="4" width="1" height="2" fill="${hi}"/>
+    <!-- 经典宝可梦蛋斑点 -->
+    <rect x="8" y="4" width="2" height="2" fill="${spot}"/>
+    <rect x="9" y="5" width="1" height="1" fill="${dark}"/>
+    <rect x="4" y="8" width="3" height="2" fill="${spot}"/>
+    <rect x="5" y="10" width="2" height="1" fill="${dark}"/>
+    <rect x="9" y="9" width="2" height="3" fill="${spot}"/>
+    <rect x="10" y="11" width="1" height="1" fill="${dark}"/>
+    <rect x="6" y="12" width="2" height="1" fill="${spot}"/>
+  </svg>`;
+}
+
+function petImg(slug) { return `./img/${slug}.gif`; }
+function petFallback(el, slug) {
+  if (!el.dataset.triedCdn) {
+    el.dataset.triedCdn = "1";
+    el.src = `https://play.pokemonshowdown.com/sprites/ani/${slug}.gif`;
+  }
+}
+
+// =========================================================================
+// 2. 持久化状态管理（localStorage + Cloudflare 云同步）
+// =========================================================================
+const STORAGE_KEY = "shiling_huajuan_v1";
+const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+
+function defaultState() {
+  return {
+    selectedGrades: [1,2,3,4,5,6,7,8,9],
+    quizType: "fill",
+    inputMode: "handB",
+    soundEnabled: true,
+    zhanIds: [],
+    mistakesFill: {},
+    mistakesComp: {},
+    mistakesProse: {},
+    candy: 30,
+    streakDays: 0,
+    lastStudyDate: "",
+    eggQuota: 1,
+    eeveeUnlocked: false,
+    usedCodes: [],
+    ownedPets: [],
+    unlockedSlugs: [],
+    companionUid: "",
+    syncKey: ""
+  };
+}
+
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    return Object.assign(defaultState(), JSON.parse(raw));
+  } catch { return defaultState(); }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateTopStats();
+}
+
+const DB = window.POEM_DB || [];
+const DB_MAP = {};
+const DB_TITLE_MAP = {};
+DB.forEach(p => { DB_MAP[p.id] = p; DB_TITLE_MAP[p.title] = p; });
+const COMP_DB = window.COMP_DB || [];
+const COMP_MAP = {};
+COMP_DB.forEach(c => { COMP_MAP[c.id] = c; });
+function findPoemByComp(c) {
+  if (!c) return null;
+  if (DB_TITLE_MAP[c.title]) return DB_TITLE_MAP[c.title];
+  const base = c.title.replace(/（.*）|\(.*\)/g, "");
+  return DB.find(p => p.title.includes(base) || base.includes(p.title.replace(/（.*）|\(.*\)/g, ""))) || null;
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function toggleSound() {
+  state.soundEnabled = !state.soundEnabled;
+  saveState();
+  if (state.soundEnabled) SFX.click();
+  showToast(state.soundEnabled ? "🔊 音效已开启" : "🔇 已静音");
+}
+
+// =========================================================================
+// 3. 顶部与导航状态
+// =========================================================================
+function updateTopStats() {
+  document.getElementById("stat-streak").textContent = state.streakDays;
+  document.getElementById("stat-candy").textContent = state.candy;
+  const gCandy = document.getElementById("garden-candy");
+  if (gCandy) gCandy.textContent = state.candy;
+
+  const sBtn = document.getElementById("sound-toggle-btn");
+  if (sBtn) sBtn.textContent = state.soundEnabled ? "🔊 音效开" : "🔇 静音";
+
+  const eggBadge = document.getElementById("stat-eggs");
+  const totalEggs = state.eggQuota + (state.eeveeUnlocked && !state.ownedPets.some(p=>p.lineId==="eevee") ? 1 : 0);
+  if (totalEggs > 0) {
+    eggBadge.style.display = "inline-block";
+    eggBadge.textContent = totalEggs;
+  } else {
+    eggBadge.style.display = "none";
+  }
+
+  const mFill = Object.keys(state.mistakesFill).length;
+  const mComp = Object.keys(state.mistakesComp).length;
+  const mProse = Object.keys(state.mistakesProse).length;
+  document.getElementById("nav-m-count").textContent = mFill + mComp + mProse;
+  document.getElementById("mcount-fill").textContent = mFill;
+  document.getElementById("mcount-comp").textContent = mComp;
+  document.getElementById("mcount-prose").textContent = mProse;
+  document.getElementById("mcount-zhan").textContent = state.zhanIds.length;
+
+  updateCompanionView();
+  updatePoolSummary();
+}
+
+function switchView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + name).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach((b, i) => {
+    const names = ["quiz","mistakes","library","garden","pokedex"];
+    b.classList.toggle("active", names[i] === name);
+  });
+  if (name === "mistakes") renderMistakes();
+  if (name === "library") renderLibrary();
+  if (name === "garden") renderGarden();
+  if (name === "pokedex") renderPokedex();
+}
+
+// =========================================================================
+// 4. 年级筛选与题池统计
+// =========================================================================
+function renderGradeChips() {
+  const wrap = document.getElementById("grade-chips");
+  const names = ["","一年级","二年级","三年级","四年级","五年级","六年级","七年级","八年级","九年级"];
+  wrap.innerHTML = `<strong style="color:var(--cyan); margin-right:4px;">刷题年级：</strong>` +
+    [1,2,3,4,5,6,7,8,9].map(g => {
+      const act = state.selectedGrades.includes(g) ? "active" : "";
+      return `<button class="chip ${act}" onclick="toggleGrade(${g})">${names[g]}</button>`;
+    }).join("");
+  document.getElementById("qtype-fill").classList.toggle("active", state.quizType === "fill");
+  document.getElementById("qtype-comp").classList.toggle("active", state.quizType === "comp");
+  document.getElementById("qtype-prose").classList.toggle("active", state.quizType === "prose");
+}
+
+function toggleGrade(g) {
+  if (state.selectedGrades.includes(g)) {
+    if (state.selectedGrades.length === 1) return showToast("至少保留一个年级");
+    state.selectedGrades = state.selectedGrades.filter(x => x !== g);
+  } else {
+    state.selectedGrades.push(g);
+    state.selectedGrades.sort((a,b)=>a-b);
+  }
+  saveState(); renderGradeChips();
+}
+
+function selectGrades(arr) {
+  state.selectedGrades = arr.slice();
+  saveState(); renderGradeChips();
+}
+
+function setQuizType(t) {
+  state.quizType = t;
+  saveState(); renderGradeChips();
+}
+
+function getActivePoems() {
+  return DB.filter(p => state.selectedGrades.includes(p.grade) && !state.zhanIds.includes(p.id));
+}
+
+function getActiveComps() {
+  return COMP_DB.filter(c => {
+    if (!state.selectedGrades.includes(c.grade)) return false;
+    const p = findPoemByComp(c);
+    if (p && state.zhanIds.includes(p.id)) return false;
+    return !state.zhanIds.includes(c.id);
+  });
+}
+function updatePoolSummary() {
+  const el = document.getElementById("pool-summary");
+  if (!el) return;
+  const active = getActivePoems();
+  const proseCnt = active.filter(p => p.type === "prose").length;
+  const compCnt = getActiveComps().length;
+  const dueCnt = getDueMistakes(state.quizType).length;
+  el.innerHTML = `当前已选 <strong>${state.selectedGrades.length} 个年级</strong>：常规诗文 <strong>${active.length} 篇</strong>（文言文 ${proseCnt} 篇），理解性默写 <strong>${compCnt} 题</strong>，已斩 ${state.zhanIds.length} 篇。` +
+    (dueCnt > 0 ? `<br><span style="color:var(--vermilion);font-weight:700;">⏰ 有 ${dueCnt} 道“熟悉”错题已满 3 天到期，本轮将优先复查！</span>` : "");
+}
+
+// =========================================================================
+// 5. 刷题核心引擎（15 题新题 + 5 题错题回炉 + 3 天复查机制）
+// =========================================================================
+let session = null;
+
+function getMistakeStore(type) {
+  if (type === "fill") return state.mistakesFill;
+  if (type === "comp") return state.mistakesComp;
+  return state.mistakesProse;
+}
+function getDueMistakes(type) {
+  const store = getMistakeStore(type);
+  const now = Date.now();
+  return Object.values(store).filter(m => m.status === "familiar" && (now - m.familiarAt) >= THREE_DAYS_MS && !state.zhanIds.includes(m.poemId));
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildFillQuestion(poem, pairIdx, blankSide, stage, mKey) {
+  const pair = poem.pairs[pairIdx];
+  const ans = pair[blankSide];
+  const given = pair[1 - blankSide];
+  return {
+    qType: "fill", stage, mKey: mKey || `${poem.id}_${pairIdx}_${blankSide}`,
+    poemId: poem.id, pairIdx, blankSide, given, ans,
+    promptHtml: blankSide === 0
+      ? `<span class="prompt-blank">________</span> ，${given}`
+      : `${given} ，<span class="prompt-blank">________</span>`
+  };
+}
+
+function buildProseQuestion(poem, subType, idx, stage, mKey) {
+  const src = subType === "word" ? poem.wordQuizzes[idx] : poem.transQuizzes[idx];
+  const opts = src.options.map((txt, i) => ({ txt, isAns: i === src.ans }));
+  return {
+    qType: "prose", subType, idx, stage, mKey: mKey || `${poem.id}_${subType}_${idx}`,
+    poemId: poem.id, question: src.q, options: shuffle(opts), exp: src.exp, ansText: src.options[src.ans]
+  };
+}
+
+function buildCompQuestion(comp, stage, mKey) {
+  const poem = findPoemByComp(comp);
+  return {
+    qType: "comp", stage, mKey: mKey || comp.id,
+    compId: comp.id, poemId: poem ? poem.id : comp.id,
+    title: comp.title, author: comp.author, grade: comp.grade, semester: comp.semester,
+    question: comp.q, ans: comp.ans
+  };
+}
+
+function startNewSession() {
+  const type = state.quizType;
+  const active = getActivePoems();
+  let pool = [];
+  if (type === "fill") {
+    active.forEach(p => {
+      (p.pairs || []).forEach((_, pi) => {
+        pool.push(buildFillQuestion(p, pi, Math.random() < 0.5 ? 0 : 1, "main"));
+      });
+    });
+  } else if (type === "comp") {
+    getActiveComps().forEach(c => pool.push(buildCompQuestion(c, "main")));
+  } else {
+    active.filter(p => p.type === "prose").forEach(p => {
+      (p.wordQuizzes || []).forEach((_, i) => pool.push(buildProseQuestion(p, "word", i, "main")));
+      (p.transQuizzes || []).forEach((_, i) => pool.push(buildProseQuestion(p, "trans", i, "main")));
+    });
+  }
+  if (pool.length === 0) return showToast(type === "comp" ? "理解性默写题库目前覆盖 7–9 年级，请勾选七/八/九年级！" : "当前筛选范围内没有可抽查的题目！");
+
+  const dueQs = getDueMistakes(type).map(m => reconstructFromMistake(type, m, "due")).filter(Boolean);
+  const mainNeed = Math.max(0, 15 - dueQs.length);
+  const mainQs = dueQs.concat(shuffle(pool).slice(0, mainNeed));
+
+  const store = getMistakeStore(type);
+  const learningList = Object.values(store).filter(m => m.status === "learning" && !state.zhanIds.includes(m.poemId));
+  const reviewQs = shuffle(learningList).slice(0, 5).map(m => reconstructFromMistake(type, m, "review")).filter(Boolean);
+
+  session = {
+    type, queue: mainQs.concat(reviewQs), idx: 0,
+    mainTotal: mainQs.length, reviewTotal: reviewQs.length,
+    correctCount: 0, answered: false, tilePicked: [], tilePool: [], handAChars: ""
+  };
+  renderQuestion();
+  companionSay("本轮修炼开始，加油！");
+}
+
+function startDueReviewSession() {
+  const type = (currentMistakeTab === "prose" || currentMistakeTab === "comp") ? currentMistakeTab : "fill";
+  const dueList = getDueMistakes(type);
+  if (dueList.length === 0) return showToast("当前没有满 3 天到期的“熟悉”题目");
+  state.quizType = type; saveState(); renderGradeChips(); switchView("quiz");
+  const qs = dueList.map(m => reconstructFromMistake(type, m, "due")).filter(Boolean);
+  session = {
+    type, queue: qs, idx: 0, mainTotal: qs.length, reviewTotal: 0,
+    correctCount: 0, answered: false, tilePicked: [], tilePool: [], handAChars: ""
+  };
+  renderQuestion();
+}
+
+function reconstructFromMistake(type, m, stage) {
+  if (type === "comp") {
+    const c = COMP_MAP[m.compId || m.key];
+    return c ? buildCompQuestion(c, stage, m.key) : null;
+  }
+  const poem = DB_MAP[m.poemId];
+  if (!poem) return null;
+  if (type === "fill") {
+    if (!poem.pairs || !poem.pairs[m.pairIdx]) return null;
+    return buildFillQuestion(poem, m.pairIdx, m.blankSide, stage, m.key);
+  } else {
+    const arr = m.subType === "word" ? poem.wordQuizzes : poem.transQuizzes;
+    if (!arr || !arr[m.idx]) return null;
+    return buildProseQuestion(poem, m.subType, m.idx, stage, m.key);
+  }
+}
+
+function cleanText(s) {
+  return (s || "").replace(/[，。！？、；：“”‘’《》\s,.!?;:'"()（）]/g, "");
+}
+
+function renderQuestion() {
+  const box = document.getElementById("quiz-body");
+  if (!session || session.idx >= session.queue.length) { finishSession(); return; }
+  stopVoiceRec();
+  const q = session.queue[session.idx];
+  const poem = DB_MAP[q.poemId] || { id: q.poemId, title: q.title || "古诗文", author: q.author || "", grade: q.grade || 7, semester: q.semester || "", type: "poem", fullText: "", notes: "", translation: "" };
+  const pct = Math.round((session.idx / session.queue.length) * 100);
+  const stageBadge = q.stage === "review"
+    ? `<span class="stage-tag review">🔥 错题回炉（5题巩固）</span>`
+    : q.stage === "due"
+      ? `<span class="stage-tag due">⏰ 3天到期复查（答对移出错题集）</span>`
+      : `<span class="stage-tag">${q.qType==='comp'?'🧠 理解性默写（15题）':'📜 主线抽查（15题）'}</span>`;
+
+  const isTextQuiz = (q.qType === "fill" || q.qType === "comp");
+  const isSplit = isTextQuiz && (state.inputMode === "handB" || state.inputMode === "handA");
+
+  let modeBarHtml = "";
+  if (isTextQuiz) {
+    modeBarHtml = `
+      <div class="mode-bar">
+        <button class="mode-btn ${state.inputMode==='handB'?'active':''}" onclick="switchInputMode('handB')">🖌️ 宣纸手写自判(B)</button>
+        <button class="mode-btn ${state.inputMode==='handA'?'active':''}" onclick="switchInputMode('handA')">✍️ 田字格单字识别(A)</button>
+        <button class="mode-btn ${state.inputMode==='voice'?'active':''}" onclick="switchInputMode('voice')">🎙️ 语音背诵</button>
+        <button class="mode-btn ${state.inputMode==='tiles'?'active':''}" onclick="switchInputMode('tiles')">🧩 点字成诗</button>
+        <button class="mode-btn ${state.inputMode==='type'?'active':''}" onclick="switchInputMode('type')">⌨️ 键盘默写</button>
+      </div>`;
+  }
+
+  let interactHtml = "";
+  if (q.qType === "prose") {
+    interactHtml = `
+      <div class="opt-list">
+        ${q.options.map((o, i) => `<button class="opt-btn" id="opt-${i}" onclick="submitProse(${i})"><strong>${"ABCD"[i]}.</strong> ${o.txt}</button>`).join("")}
+      </div>`;
+  } else if (state.inputMode === "handB") {
+    interactHtml = `
+      <div class="card">
+        <div class="card-title"><span>🖌️ 宣纸手写默写板（平板推荐）</span><span style="font-size:12px;color:var(--ink-light);">支持手指 / 手写笔书写</span></div>
+        <div class="canvas-wrap"><canvas id="draw-canvas" class="draw-canvas"></canvas></div>
+        <div class="canvas-tools">
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" onclick="undoStroke()">↩️ 撤销</button>
+            <button class="btn btn-sm" onclick="clearCanvas()">🧹 清空</button>
+          </div>
+          <div id="handB-actions">
+            <button class="btn btn-primary" onclick="revealHandB()">👁️ 核对标准答案</button>
+          </div>
+        </div>
+      </div>`;
+  } else if (state.inputMode === "handA") {
+    interactHtml = `
+      <div class="card">
+        <div class="card-title"><span>✍️ 田字格单字识别（逐字书写点选）</span></div>
+        <div class="hanzi-grid-box">
+          <input id="handA-input" class="composed-input" value="${session.handAChars}" placeholder="写完一字后点击下方候选字填入" oninput="session.handAChars=this.value" />
+          <div class="tianzige-wrap"><canvas id="tzg-canvas" class="tianzige-canvas" width="220" height="220"></canvas></div>
+          <div class="cand-bar" id="cand-bar"><span style="color:var(--ink-light);font-size:13px;">在田字格内写一个汉字，候选字将显示在此</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn btn-sm" onclick="clearTzg()">🧹 重写此字</button>
+            <button class="btn btn-sm" onclick="backspaceHandA()">⌫ 删一字</button>
+            <button class="btn btn-primary" data-nosfx="1" onclick="submitTextAnswer(document.getElementById('handA-input').value)">✅ 提交判分</button>
+          </div>
+        </div>
+      </div>`;
+  } else if (state.inputMode === "voice") {
+    interactHtml = `
+      <div class="voice-box">
+        <button id="voice-mic-btn" class="voice-mic-btn" data-nosfx="1" onclick="toggleVoiceRec()">🎙️</button>
+        <div id="voice-status" style="font-size:13px; color:var(--ink-light);">点击麦克风开始语音背诵（支持 Chrome / Edge / Safari HTTPS）</div>
+        <input id="voice-input" class="composed-input" placeholder="语音识别结果将显示在此，也可手动微调同音字" />
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button class="btn btn-primary" data-nosfx="1" onclick="submitTextAnswer(document.getElementById('voice-input').value)">✅ 自动判分</button>
+          <button class="btn btn-success btn-sm" data-nosfx="1" onclick="judgeHandB(true)">👍 忽略同音错字，我背对了</button>
+          <button class="btn btn-danger btn-sm" data-nosfx="1" onclick="judgeHandB(false)">❌ 我背错了</button>
+        </div>
+      </div>`;
+  } else if (state.inputMode === "tiles") {
+    prepareTilePool(q);
+    interactHtml = `
+      <div class="char-slot-bar" id="tile-slots"><span style="color:var(--ink-light);font-size:14px;">请点击下方字块拼出缺空诗句</span></div>
+      <div class="tile-pool" id="tile-pool"></div>
+      <div style="margin-top:12px; display:flex; gap:8px; justify-content:center;">
+        <button class="btn btn-sm" onclick="resetTiles()">🔄 重置</button>
+        <button class="btn btn-primary" data-nosfx="1" onclick="submitTextAnswer(session.tilePicked.map(x=>x.ch).join(''))">✅ 提交判分</button>
+      </div>`;
+  } else {
+    interactHtml = `
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+        <input id="type-input" class="composed-input" style="flex:1;" placeholder="请默写缺空诗句（标点自动忽略）" onkeydown="if(event.key==='Enter') submitTextAnswer(this.value)" />
+        <button class="btn btn-primary" data-nosfx="1" onclick="submitTextAnswer(document.getElementById('type-input').value)">✅ 提交</button>
+      </div>`;
+  }
+
+  const leftCard = `
+    <div class="card">
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div>${stageBadge} <span style="font-size:13px; color:var(--ink-light); margin-left:6px;">第 ${session.idx + 1} / ${session.queue.length} 题</span></div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:12px; color:var(--ink-light);">${poem.grade}年级${poem.semester}</span>
+          <button class="btn-zhan" title="标记为「斩」，此后不再抽查此篇" onclick="zhanCurrentPoem('${poem.id}')">斩</button>
+        </div>
+      </div>
+      ${modeBarHtml}
+      <div class="prompt-box">
+        ${q.qType === "fill"
+          ? `<div class="prompt-line">${q.promptHtml}</div>
+             <div class="prompt-hint">提示：${poem.type==='prose'?'文言文名句':'古诗词'} · ${poem.grade}年级${poem.semester}</div>`
+          : q.qType === "comp"
+            ? `<div class="prompt-line" style="font-size:18px; letter-spacing:1px; text-align:left; line-height:1.85;">${q.question}</div>
+               <div class="prompt-hint">理解性默写 · ${q.grade}年级${q.semester}</div>`
+            : `<div class="prompt-line" style="font-size:19px; letter-spacing:1px;">${q.question}</div>
+               <div class="prompt-hint">文言文 · ${q.subType==='word'?'重点字词释义':'重点句子翻译'}</div>`
+        }
+      </div>
+      ${!isSplit ? interactHtml : ""}
+      <div class="feedback-box" id="feedback-box"></div>
+    </div>`;
+
+  box.innerHTML = `<div class="quiz-layout ${isSplit ? 'split-mode' : ''}">
+    ${leftCard}
+    ${isSplit ? interactHtml : ""}
+  </div>`;
+
+  if (isTextQuiz && state.inputMode === "handB") initMainCanvas();
+  if (isTextQuiz && state.inputMode === "handA") initTzgCanvas(q.ans);
+  if (isTextQuiz && state.inputMode === "tiles") renderTiles();
+  if (isTextQuiz && state.inputMode === "type") setTimeout(() => document.getElementById("type-input")?.focus(), 50);
+}
+
+function switchInputMode(m) {
+  state.inputMode = m; saveState();
+  if (session && !session.answered) renderQuestion();
+}
+
+function zhanCurrentPoem(poemId) {
+  SFX.zhan();
+  if (!state.zhanIds.includes(poemId)) {
+    state.zhanIds.push(poemId);
+    saveState();
+    const p = DB_MAP[poemId];
+    showToast(`已「斩」《${p.title}》，后续不再抽查`);
+    companionInteractVisual(`一剑斩落《${p.title}》，帅气！`, "⚔️");
+    if (session) {
+      session.idx++; session.answered = false; session.handAChars = "";
+      renderQuestion();
+    }
+  }
+}
+
+// =========================================================================
+// 6. 判分、渐进式反馈与错题流转
+// =========================================================================
+function recordMistakeResult(q, isCorrect) {
+  const store = getMistakeStore(q.qType);
+  const k = q.mKey;
+  if (isCorrect) {
+    SFX.correct();
+    session.correctCount++;
+    state.candy += 2;
+    if (store[k]) {
+      const m = store[k];
+      if (m.status === "familiar" && (Date.now() - m.familiarAt) >= THREE_DAYS_MS) {
+        delete store[k];
+        showToast("🎉 3天复查通过，已从错题集移除！");
+      } else if (m.status === "learning") {
+        m.streak = (m.streak || 0) + 1;
+        if (m.streak >= 2) {
+          m.status = "familiar"; m.familiarAt = Date.now();
+          showToast("✨ 连续做对 2 遍，已标为「熟悉」（3天后复查）");
+        }
+      }
+    }
+  } else {
+    SFX.wrong();
+    store[k] = {
+      key: k, poemId: q.poemId, compId: q.compId, pairIdx: q.pairIdx, blankSide: q.blankSide,
+      subType: q.subType, idx: q.idx, status: "learning", streak: 0, familiarAt: 0, updatedAt: Date.now()
+    };
+  }
+  saveState();
+}
+
+function showFeedback(q, isCorrect) {
+  session.answered = true;
+  const poem = DB_MAP[q.poemId] || { title: q.title || "古诗文", author: q.author || "", grade: q.grade || 7, semester: q.semester || "", fullText: q.ans, notes: "暂无额外注释", translation: "暂无译文" };
+  const fb = document.getElementById("feedback-box");
+  fb.className = `feedback-box show ${isCorrect ? "ok" : "err"}`;
+  const ansText = (q.qType === "fill" || q.qType === "comp") ? q.ans : q.ansText;
+  const noteText = q.qType === "prose" ? (q.exp + (poem.notes ? " ｜ 篇目注释：" + poem.notes : "")) : (poem.notes || "暂无额外注释");
+
+  fb.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <strong>${isCorrect ? "✅ 回答正确！+2 诗韵果" : "❌ 回答有误，已收入错题集"}</strong>
+      <button class="btn btn-primary btn-sm" onclick="nextQuestion()">下一题 ➡️</button>
+    </div>
+    <div class="fb-ans">标准答案：${ansText}</div>
+    <div class="fb-source">出自：《${poem.title}》 · ${poem.author}（${poem.grade}年级${poem.semester}）</div>
+    <div class="fb-note"><strong>注释：</strong>${noteText}</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+      <button class="btn btn-sm" onclick="toggleExpand('exp-full')">📜 查看全文</button>
+      <button class="btn btn-sm" onclick="toggleExpand('exp-trans')">💬 查看译文</button>
+      <button class="btn btn-sm" onclick="speakText('${poem.title}。${poem.fullText.replace(/\n/g,'').replace(/'/g,'')}')">🔊 朗读全篇</button>
+    </div>
+    <div class="expand-panel" id="exp-full"><strong>【全文】</strong>\n${poem.fullText}</div>
+    <div class="expand-panel" id="exp-trans"><strong>【白话译文】</strong>\n${poem.translation || "暂无译文"}</div>
+  `;
+  if (isCorrect) companionInteractVisual("妙哉！又精进了一步！", "✨");
+  else companionSay("没关系，先记下注释，错题集里再练两遍！");
+}
+
+function toggleExpand(id) { document.getElementById(id)?.classList.toggle("open"); }
+function nextQuestion() {
+  session.idx++; session.answered = false; session.handAChars = ""; session.tilePicked = [];
+  renderQuestion();
+}
+
+function revealHandB() {
+  if (session.answered) return;
+  const q = session.queue[session.idx];
+  const poem = DB_MAP[q.poemId] || { title: q.title || "古诗文", author: q.author || "", fullText: q.ans, notes: "暂无注释", translation: "暂无译文" };
+  const fb = document.getElementById("feedback-box");
+  fb.className = "feedback-box show";
+  fb.innerHTML = `
+    <div class="fb-ans" style="color:var(--cyan);">请对照手写板自判：${q.ans}</div>
+    <div class="fb-source">出自：《${poem.title}》 · ${poem.author}</div>
+    <div class="fb-note"><strong>注释：</strong>${poem.notes || "暂无注释"}</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+      <button class="btn btn-sm" onclick="toggleExpand('exp-full')">📜 查看全文</button>
+      <button class="btn btn-sm" onclick="toggleExpand('exp-trans')">💬 查看译文</button>
+    </div>
+    <div class="expand-panel" id="exp-full"><strong>【全文】</strong>\n${poem.fullText}</div>
+    <div class="expand-panel" id="exp-trans"><strong>【白话译文】</strong>\n${poem.translation || "暂无译文"}</div>
+  `;
+  document.getElementById("handB-actions").innerHTML = `
+    <button class="btn btn-success" data-nosfx="1" onclick="judgeHandB(true)">✅ 我写对了</button>
+    <button class="btn btn-danger" data-nosfx="1" onclick="judgeHandB(false)">❌ 我写错了</button>
+  `;
+}
+
+function judgeHandB(isCorrect) {
+  if (session.answered) return;
+  const q = session.queue[session.idx];
+  recordMistakeResult(q, isCorrect);
+  showFeedback(q, isCorrect);
+}
+function submitTextAnswer(val) {
+  if (session.answered) return;
+  const q = session.queue[session.idx];
+  const ok = cleanText(val) === cleanText(q.ans);
+  recordMistakeResult(q, ok);
+  showFeedback(q, ok);
+}
+function submitProse(optIdx) {
+  if (session.answered) return;
+  const q = session.queue[session.idx];
+  const ok = q.options[optIdx].isAns;
+  q.options.forEach((o, i) => {
+    const b = document.getElementById("opt-" + i);
+    if (o.isAns) b.classList.add("correct");
+    else if (i === optIdx) b.classList.add("wrong");
+  });
+  recordMistakeResult(q, ok);
+  showFeedback(q, ok);
+}
+
+function finishSession() {
+  SFX.evo();
+  const today = todayStr();
+  let checkinMsg = "";
+  if (state.lastStudyDate !== today) {
+    const yest = new Date(Date.now() - 86400000);
+    const yestStr = `${yest.getFullYear()}-${String(yest.getMonth()+1).padStart(2,'0')}-${String(yest.getDate()).padStart(2,'0')}`;
+    state.streakDays = (state.lastStudyDate === yestStr) ? state.streakDays + 1 : 1;
+    state.lastStudyDate = today;
+    state.eggQuota += 1;
+    state.candy += 15;
+    checkinMsg = `🎉 今日打卡成功！已连续打卡 ${state.streakDays} 天，奖励 1 颗普通精灵蛋 + 15 诗韵果！`;
+    if (state.streakDays >= 7 && !state.eeveeUnlocked) {
+      state.eeveeUnlocked = true;
+      checkinMsg += `<br>🌟 <strong>连续打卡满 7 天，已解锁彩蛋宠物「伊布」！</strong>快去顶部领蛋吧！`;
+    }
+    saveState();
+  }
+  const acc = session.queue.length ? Math.round((session.correctCount / session.queue.length) * 100) : 0;
+  document.getElementById("quiz-body").innerHTML = `
+    <div class="card" style="text-align:center; padding:36px 20px;">
+      <div style="font-size:48px;">🏆</div>
+      <h2 style="margin:8px 0;">本轮修炼圆满完成！</h2>
+      <p style="font-size:16px;">共完成 <strong>${session.queue.length}</strong> 题，答对 <strong>${session.correctCount}</strong> 题，正确率 <strong>${acc}%</strong></p>
+      ${checkinMsg ? `<div style="background:var(--gold-light); border:1px solid var(--gold); padding:12px; border-radius:10px; margin:14px auto; max-width:520px; line-height:1.7;">${checkinMsg}</div>` : ""}
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px;">
+        <button class="btn btn-primary" onclick="startNewSession()">再来一轮</button>
+        <button class="btn btn-gold" onclick="switchView('garden')">去乐园喂宠物</button>
+      </div>
+    </div>`;
+  companionInteractVisual("太棒了，可以直接点我下方喂食哦！", "🎉");
+}
+
+// =========================================================================
+// 7. B方案宣纸画板 & A方案田字格单字识别 & 点字成诗
+// =========================================================================
+let mainStrokes = [], curStroke = [], drawingMain = false;
+function initMainCanvas() {
+  const c = document.getElementById("draw-canvas"); if (!c) return;
+  const rect = c.getBoundingClientRect();
+  c.width = rect.width * 2; c.height = 290 * 2;
+  const ctx = c.getContext("2d");
+  ctx.scale(2, 2); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#24201c"; ctx.lineWidth = 3.2;
+  mainStrokes = [];
+  const getPos = e => {
+    const r = c.getBoundingClientRect();
+    const p = e.touches ? e.touches[0] : e;
+    return { x: p.clientX - r.left, y: p.clientY - r.top };
+  };
+  c.onpointerdown = e => { e.preventDefault(); drawingMain = true; curStroke = [getPos(e)]; };
+  c.onpointermove = e => {
+    if (!drawingMain) return;
+    e.preventDefault();
+    const pt = getPos(e), prev = curStroke[curStroke.length - 1];
+    ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+    curStroke.push(pt);
+  };
+  const end = () => { if (!drawingMain) return; drawingMain = false; if (curStroke.length) mainStrokes.push(curStroke); };
+  c.onpointerup = end; c.onpointerleave = end;
+}
+function redrawMain() {
+  const c = document.getElementById("draw-canvas"); if (!c) return;
+  const ctx = c.getContext("2d"); ctx.clearRect(0, 0, c.width, c.height);
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#24201c"; ctx.lineWidth = 3.2;
+  mainStrokes.forEach(st => {
+    for (let i = 1; i < st.length; i++) {
+      ctx.beginPath(); ctx.moveTo(st[i-1].x, st[i-1].y); ctx.lineTo(st[i].x, st[i].y); ctx.stroke();
+    }
+  });
+}
+function undoStroke() { mainStrokes.pop(); redrawMain(); }
+function clearCanvas() { mainStrokes = []; redrawMain(); }
+
+// 🎙️ 语音背诵识别（Web Speech API）
+let speechRec = null, isRecordingVoice = false;
+function stopVoiceRec() {
+  if (speechRec) { try { speechRec.stop(); } catch {} speechRec = null; }
+  isRecordingVoice = false;
+  const btn = document.getElementById("voice-mic-btn");
+  if (btn) btn.classList.remove("recording");
+}
+function toggleVoiceRec() {
+  if (isRecordingVoice) { stopVoiceRec(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    SFX.wrong();
+    return showToast("当前浏览器不支持语音识别，建议使用 Chrome / Edge 或 iPad Safari（HTTPS网址）");
+  }
+  const btn = document.getElementById("voice-mic-btn");
+  const st = document.getElementById("voice-status");
+  const inp = document.getElementById("voice-input");
+  speechRec = new SR();
+  speechRec.lang = "zh-CN";
+  speechRec.interimResults = true;
+  speechRec.continuous = false;
+  isRecordingVoice = true;
+  if (btn) btn.classList.add("recording");
+  if (st) st.textContent = "🔴 正在聆听，请大声背出诗句…";
+  speechRec.onresult = e => {
+    let txt = "";
+    for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+    if (inp) inp.value = txt;
+  };
+  speechRec.onerror = e => {
+    if (st) st.textContent = "识别中断：" + (e.error === "not-allowed" ? "请允许麦克风权限" : e.error);
+    stopVoiceRec();
+  };
+  speechRec.onend = () => {
+    if (st && isRecordingVoice) st.textContent = "✅ 识别完成，请检查文字后点击判分";
+    stopVoiceRec();
+  };
+  try { speechRec.start(); } catch { stopVoiceRec(); }
+}
+
+
+let tzgStrokes = [], tzgCur = [], drawingTzg = false, tzgTargetAns = "";
+const CONFUSE_CHARS = "山水风花雪月明春秋冬夏江河湖海云雾雨露霜天地人心思愁情梦归来去出入上下左右大小多少长短高低远近白红绿青黄黑金玉石木草竹松梅兰菊荷柳桃杏";
+function estimateStrokeCount(ch) { return 2 + (ch.charCodeAt(0) % 11); }
+function initTzgCanvas(ans) {
+  tzgTargetAns = cleanText(ans); tzgStrokes = [];
+  const c = document.getElementById("tzg-canvas"); if (!c) return;
+  const ctx = c.getContext("2d");
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#1f1c18"; ctx.lineWidth = 4;
+  const getPos = e => {
+    const r = c.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (220 / r.width), y: (e.clientY - r.top) * (220 / r.height) };
+  };
+  c.onpointerdown = e => { e.preventDefault(); drawingTzg = true; tzgCur = [getPos(e)]; };
+  c.onpointermove = e => {
+    if (!drawingTzg) return;
+    e.preventDefault();
+    const pt = getPos(e), prev = tzgCur[tzgCur.length - 1];
+    ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+    tzgCur.push(pt);
+  };
+  const end = () => {
+    if (!drawingTzg) return;
+    drawingTzg = false;
+    if (tzgCur.length > 1) { tzgStrokes.push(tzgCur); updateHandACandidates(); }
+  };
+  c.onpointerup = end; c.onpointerleave = end;
+}
+function updateHandACandidates() {
+  const bar = document.getElementById("cand-bar"); if (!bar) return;
+  const nextIdx = cleanText(session.handAChars).length;
+  const set = new Set();
+  if (tzgTargetAns[nextIdx]) set.add(tzgTargetAns[nextIdx]);
+  for (const ch of tzgTargetAns) { if (set.size < 3) set.add(ch); }
+  const strokeCnt = tzgStrokes.length;
+  for (const ch of CONFUSE_CHARS) {
+    if (set.size >= 6) break;
+    if (Math.abs(estimateStrokeCount(ch) - strokeCnt) <= 2) set.add(ch);
+  }
+  bar.innerHTML = shuffle(Array.from(set)).slice(0, 6).map(ch => `<button class="cand-char" onclick="pickHandAChar('${ch}')">${ch}</button>`).join("");
+}
+function pickHandAChar(ch) {
+  session.handAChars += ch;
+  const inp = document.getElementById("handA-input"); if (inp) inp.value = session.handAChars;
+  clearTzg();
+}
+function clearTzg() {
+  tzgStrokes = [];
+  const c = document.getElementById("tzg-canvas"); if (c) c.getContext("2d").clearRect(0, 0, 220, 220);
+  const bar = document.getElementById("cand-bar");
+  if (bar) bar.innerHTML = `<span style="color:var(--ink-light);font-size:13px;">在田字格内写下一个汉字</span>`;
+}
+function backspaceHandA() {
+  session.handAChars = session.handAChars.slice(0, -1);
+  const inp = document.getElementById("handA-input"); if (inp) inp.value = session.handAChars;
+}
+
+function prepareTilePool(q) {
+  const chars = cleanText(q.ans).split("");
+  const distract = [];
+  while (distract.length < 4) {
+    const ch = CONFUSE_CHARS[Math.floor(Math.random() * CONFUSE_CHARS.length)];
+    if (!chars.includes(ch) && !distract.includes(ch)) distract.push(ch);
+  }
+  session.tilePool = shuffle(chars.concat(distract)).map((ch, idx) => ({ idx, ch, used: false }));
+  session.tilePicked = [];
+}
+function renderTiles() {
+  const slots = document.getElementById("tile-slots"), pool = document.getElementById("tile-pool");
+  if (!slots || !pool) return;
+  slots.innerHTML = session.tilePicked.length
+    ? session.tilePicked.map((item, pos) => `<span class="slot-pill" onclick="unpickTile(${pos})">${item.ch}</span>`).join("")
+    : `<span style="color:var(--ink-light);font-size:14px;">请点击下方字块拼出缺空诗句</span>`;
+  pool.innerHTML = session.tilePool.map(t => `<button class="char-tile ${t.used?'used':''}" onclick="pickTile(${t.idx})">${t.ch}</button>`).join("");
+}
+function pickTile(idx) {
+  const t = session.tilePool.find(x => x.idx === idx); if (!t || t.used) return;
+  t.used = true; session.tilePicked.push(t); renderTiles();
+}
+function unpickTile(pos) {
+  const [removed] = session.tilePicked.splice(pos, 1); if (removed) removed.used = false; renderTiles();
+}
+function resetTiles() { session.tilePool.forEach(t => t.used = false); session.tilePicked = []; renderTiles(); }
+
+// =========================================================================
+// 8. 双错题集 & 已「斩」篇目管理
+// =========================================================================
+let currentMistakeTab = "fill";
+function switchMistakeTab(t) {
+  currentMistakeTab = t;
+  ["fill","comp","prose","zhan"].forEach(k => document.getElementById("mtab-"+k).classList.toggle("active", k===t));
+  renderMistakes();
+}
+
+function renderMistakes() {
+  const wrap = document.getElementById("mistake-list");
+  if (currentMistakeTab === "zhan") {
+    if (state.zhanIds.length === 0) {
+      wrap.innerHTML = `<p style="text-align:center;color:var(--ink-light);padding:30px;">暂无已「斩」篇目，刷题或检索时点击朱砂「斩」字即可屏蔽简单篇目。</p>`;
+      return;
+    }
+    wrap.innerHTML = state.zhanIds.map(id => {
+      const p = DB_MAP[id]; if (!p) return "";
+      return `<div class="mistake-item">
+        <div><strong>《${p.title}》</strong> · ${p.author} <span style="font-size:12px;color:var(--ink-light);">(${p.grade}年级${p.semester})</span></div>
+        <button class="btn btn-sm" onclick="unZhan('${id}')">♻️ 恢复抽查</button>
+      </div>`;
+    }).join("");
+    return;
+  }
+
+  const store = getMistakeStore(currentMistakeTab);
+  const list = Object.values(store).sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+  if (list.length === 0) {
+    wrap.innerHTML = `<p style="text-align:center;color:var(--ink-light);padding:30px;">太棒了！当前错题集空空如也。</p>`;
+    return;
+  }
+  const now = Date.now();
+  wrap.innerHTML = list.map(m => {
+    let p = DB_MAP[m.poemId];
+    let contentHtml = "";
+    if (currentMistakeTab === "comp") {
+      const c = COMP_MAP[m.compId || m.key];
+      if (!c) return "";
+      p = p || { id: "", title: c.title, author: c.author };
+      contentHtml = `${c.q}<br><span style="color:var(--green);font-size:13px;">答：${c.ans}</span>`;
+    } else {
+      if (!p) return "";
+      if (currentMistakeTab === "fill") {
+        const pair = p.pairs[m.pairIdx] || ["",""];
+        contentHtml = m.blankSide === 0 ? `【${pair[0]}】，${pair[1]}` : `${pair[0]}，【${pair[1]}】`;
+      } else {
+        const arr = m.subType === "word" ? p.wordQuizzes : p.transQuizzes;
+        const item = arr && arr[m.idx];
+        contentHtml = item ? `${item.q}<br><span style="color:var(--green);font-size:13px;">答：${item.options[item.ans]}</span>` : "";
+      }
+    }
+    let badge = `<span class="m-tag learning">待巩固 (${m.streak||0}/2)</span>`;
+    if (m.status === "familiar") {
+      const left = THREE_DAYS_MS - (now - m.familiarAt);
+      if (left <= 0) badge = `<span class="m-tag due">⏰ 已满3天 · 待复查</span>`;
+      else {
+        const hrs = Math.ceil(left / 3600000);
+        badge = `<span class="m-tag familiar">熟悉 · 距复查 ${Math.floor(hrs/24)}天${hrs%24}时</span>`;
+      }
+    }
+    return `<div class="mistake-item">
+      <div style="flex:1; min-width:220px;">
+        <div style="margin-bottom:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          ${badge}
+          <strong style="color:var(--cyan);">出自：《${p.title}》 · ${p.author}</strong>
+        </div>
+        <div style="font-size:15px; line-height:1.6;">${contentHtml}</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        ${p.id && DB_MAP[p.id] ? `<button class="btn btn-sm" onclick="openPoemDetail('${p.id}')">查阅全篇</button>` : ""}
+        <button class="btn btn-sm" onclick="removeMistake('${currentMistakeTab}','${m.key}')">移除</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function unZhan(id) { state.zhanIds = state.zhanIds.filter(x => x !== id); saveState(); renderMistakes(); showToast("已恢复抽查"); }
+function removeMistake(type, key) { delete getMistakeStore(type)[key]; saveState(); renderMistakes(); }
+
+// =========================================================================
+// 9. 古诗检索库 + 语音朗读
+// =========================================================================
+function renderLibrary() {
+  const kw = (document.getElementById("lib-search").value || "").trim().toLowerCase();
+  const g = document.getElementById("lib-grade").value;
+  const t = document.getElementById("lib-type").value;
+  const res = DB.filter(p => {
+    if (g !== "all" && String(p.grade) !== g) return false;
+    if (t !== "all" && p.type !== t) return false;
+    if (!kw) return true;
+    const hay = `${p.title} ${p.author} ${p.fullText} ${(p.keywords||[]).join(" ")} ${p.notes||""}`.toLowerCase();
+    return hay.includes(kw);
+  });
+  document.getElementById("lib-count").textContent = `共 ${res.length} 篇`;
+  document.getElementById("lib-grid").innerHTML = res.map(p => {
+    const isZ = state.zhanIds.includes(p.id);
+    return `<div class="poem-card ${isZ?'zhaned':''}" onclick="openPoemDetail('${p.id}')">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+        <div>
+          <strong style="font-size:16px;">${p.title}</strong>
+          <div style="font-size:12px; color:var(--ink-light); margin-top:2px;">${p.author} · ${p.grade}年级${p.semester}</div>
+        </div>
+        <button class="btn-zhan btn-zhan-sm" title="${isZ?'点击恢复抽查':'点击标为斩'}" onclick="event.stopPropagation(); toggleZhanFromLib('${p.id}')">${isZ?'复':'斩'}</button>
+      </div>
+      <div class="poem-snippet">${p.fullText.replace(/\n/g,' ')}</div>
+      <div style="margin-top:8px; display:flex; gap:4px; flex-wrap:wrap;">
+        <span class="m-tag" style="background:var(--cyan-light);color:var(--cyan);">${p.type==='prose'?'文言文':'古诗词'}</span>
+        ${(p.tags||[]).slice(0,2).map(tg=>`<span class="m-tag" style="background:var(--paper-deep);color:var(--ink-light);">${tg}</span>`).join("")}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function toggleZhanFromLib(id) {
+  SFX.zhan();
+  if (state.zhanIds.includes(id)) state.zhanIds = state.zhanIds.filter(x => x !== id);
+  else state.zhanIds.push(id);
+  saveState(); renderLibrary();
+}
+
+function openPoemDetail(id) {
+  const p = DB_MAP[id]; if (!p) return;
+  const isZ = state.zhanIds.includes(id);
+  openModal(`
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div>
+        <h2 style="margin:0;">${p.title}</h2>
+        <div style="color:var(--ink-light); font-size:13px; margin-top:4px;">${p.author} · ${p.grade}年级${p.semester} · ${(p.tags||[]).join(" / ")}</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm" onclick="speakText('${p.title}。${p.fullText.replace(/\n/g,'').replace(/'/g,'')}')">🔊 朗读</button>
+        <button class="btn btn-sm" onclick="toggleZhanFromLib('${id}'); openPoemDetail('${id}')">${isZ?'♻️ 恢复抽查':'⚔️ 标为斩'}</button>
+        <button class="btn btn-sm" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div style="background:var(--paper); padding:16px; border-radius:12px; margin:14px 0; white-space:pre-wrap; font-size:17px; line-height:1.9; border:1px solid var(--border);">${p.fullText}</div>
+    <div style="margin-bottom:10px; line-height:1.7;"><strong>【重点注释】</strong>${p.notes || "暂无"}</div>
+    <div style="line-height:1.7;"><strong>【白话译文】</strong>${p.translation || "暂无"}</div>
+  `);
+}
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) return showToast("当前浏览器不支持语音朗读");
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = "zh-CN"; u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+// =========================================================================
+// 10. 宠物养成（复古宝可梦像素蛋 / 兑换码 / 乐园 / 悬浮直接喂食与互动）
+// =========================================================================
+function unlockSlug(slug) {
+  if (!state.unlockedSlugs.includes(slug)) state.unlockedSlugs.push(slug);
+}
+
+function openEggModal() {
+  const normalOwned = state.ownedPets.map(p => p.lineId);
+  const normalLines = PET_LINES.filter(l => l.type === "normal");
+  const eeveeLine = PET_LINES.find(l => l.id === "eevee");
+  const canClaimEevee = state.eeveeUnlocked && !normalOwned.includes("eevee");
+
+  let html = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0;">像素精灵蛋孵化屋</h2>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="redeem-bar">
+      <strong>🎁 宠物蛋兑换码</strong>
+      <div style="font-size:12px; color:var(--ink-light); margin-top:2px;">输入专属兑换码，可直接免额度孵化对应宝可梦精灵蛋（或领取诗韵果）</div>
+      <div class="redeem-row">
+        <input id="redeem-input" class="search-input" style="padding:8px 12px; font-size:14px; text-transform:uppercase;" placeholder="例如：POKE-PICHU-172" onkeydown="if(event.key==='Enter') redeemEggCode()" />
+        <button class="btn btn-gold btn-sm" data-nosfx="1" onclick="redeemEggCode()">✨ 立即兑换</button>
+      </div>
+    </div>
+
+    <p style="color:var(--ink-light); font-size:14px; margin:0 0 12px;">
+      当前可领普通蛋：<strong>${state.eggQuota} 颗</strong>（首次免费 1 颗，每打卡 1 天 +1 颗；连续打卡 7 天解锁彩蛋伊布）。
+    </p>`;
+
+  if (canClaimEevee) {
+    html += `<div style="background:var(--gold-light); border:2px solid var(--gold); border-radius:12px; padding:14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="pixel-egg-wrap">${pixelEggSvg(eeveeLine.eggSpot, eeveeLine.eggDark, true)}</div>
+        <div><strong>🌟 7天连签彩蛋已就绪！</strong><div style="font-size:13px;">点击领取专属彩蛋宠物「伊布」（支持8大分支进化）</div></div>
+      </div>
+      <button class="btn btn-gold" data-nosfx="1" onclick="hatchEgg('eevee', false)">孵化伊布</button>
+    </div>`;
+  }
+
+  html += `<div class="pet-grid">` + normalLines.map(line => {
+    const owned = normalOwned.includes(line.id);
+    const disabled = owned || state.eggQuota <= 0;
+    return `<div class="pet-card">
+      <div class="pixel-egg-wrap">${pixelEggSvg(line.eggSpot, line.eggDark, false)}</div>
+      <strong>${line.name}的精灵蛋</strong>
+      <div style="font-size:12px;color:var(--ink-light);">4阶超级进化线</div>
+      <button class="btn btn-sm ${owned?'':'btn-primary'}" data-nosfx="1" ${disabled?'disabled':''} onclick="hatchEgg('${line.id}', false)">
+        ${owned ? "已拥有" : (state.eggQuota > 0 ? "选择孵化" : "打卡或兑换码领取")}
+      </button>
+    </div>`;
+  }).join("") + `</div>`;
+  openModal(html);
+}
+
+function redeemEggCode() {
+  const inp = document.getElementById("redeem-input");
+  const raw = (inp?.value || "").trim().toUpperCase();
+  if (!raw) return showToast("请输入兑换码");
+
+  const codeList = (window.REDEEM_CODES && window.REDEEM_CODES.length)
+    ? window.REDEEM_CODES
+    : PET_LINES.map(l => ({ code: l.code, type: "egg", target: l.id, label: l.name + "精灵蛋" }));
+
+  const item = codeList.find(c => (c.code || "").toUpperCase() === raw);
+  if (!item) {
+    SFX.wrong();
+    return showToast("兑换码无效，请检查 codes.js 中的配置或拼写");
+  }
+  if (state.usedCodes.includes(raw)) {
+    SFX.wrong();
+    return showToast("该兑换码你已经使用过啦");
+  }
+
+  if (item.type === "candy") {
+    state.usedCodes.push(raw);
+    state.candy += Number(item.amount || 50);
+    saveState(); SFX.evo();
+    showToast(`🍑 兑换成功！获得 ${item.label || (item.amount + " 个诗韵果")}`);
+    if (inp) inp.value = "";
+    return;
+  }
+  if (item.type === "quota") {
+    state.usedCodes.push(raw);
+    state.eggQuota += Number(item.amount || 1);
+    saveState(); SFX.evo();
+    showToast(`🥚 兑换成功！获得 ${item.label || (item.amount + " 颗普通精灵蛋额度")}`);
+    openEggModal();
+    return;
+  }
+  if (item.type === "egg") {
+    const line = PET_LINES.find(l => l.id === item.target);
+    if (!line) { SFX.wrong(); return showToast("兑换码对应的宠物配置无效"); }
+    if (state.ownedPets.some(p => p.lineId === line.id)) {
+      SFX.wrong();
+      return showToast(`你已经拥有「${line.name}」啦，无需重复兑换`);
+    }
+    state.usedCodes.push(raw);
+    hatchEgg(line.id, true);
+  }
+}
+
+function hatchEgg(lineId, viaCode = false) {
+  const line = PET_LINES.find(l => l.id === lineId);
+  if (!line) return;
+  if (!viaCode && line.type === "normal") {
+    if (state.eggQuota <= 0) { SFX.wrong(); return showToast("暂无可用普通蛋额度"); }
+    state.eggQuota--;
+  }
+  const st0 = line.stages[0];
+  const pet = {
+    uid: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2,6),
+    lineId: line.id, stageIdx: 0, slug: st0.slug, name: st0.name, exp: 0
+  };
+  state.ownedPets.push(pet);
+  unlockSlug(st0.slug);
+  if (!state.companionUid) state.companionUid = pet.uid;
+  saveState();
+  SFX.evo();
+
+  // 复古像素蛋破壳动画弹窗
+  openModal(`
+    <div class="evo-stage">
+      <h2 id="hatch-title" style="margin-top:0; color:var(--gold);">🥚 啊？精灵蛋正在剧烈摇晃……</h2>
+      <div id="hatch-visual" style="display:flex; justify-content:center; align-items:center; height:128px;">
+        <div class="egg-wobble" style="transform:scale(1.6);">${pixelEggSvg(line.eggSpot, line.eggDark, line.type==='special')}</div>
+      </div>
+      <div id="hatch-btn" style="margin-top:16px; display:none;">
+        <button class="btn btn-primary" onclick="closeModal(); if(document.getElementById('view-garden').classList.contains('active')) renderGarden();">太棒了，收进乐园！</button>
+      </div>
+    </div>`);
+  setTimeout(() => {
+    const hv = document.getElementById("hatch-visual");
+    if (hv) hv.innerHTML = `<img class="evo-img" src="${petImg(st0.slug)}" onerror="petFallback(this,'${st0.slug}')" />`;
+    const ht = document.getElementById("hatch-title");
+    if (ht) ht.textContent = `🎉 破壳啦！你获得了「${st0.name}」！`;
+    const hb = document.getElementById("hatch-btn");
+    if (hb) hb.style.display = "block";
+    companionInteractVisual(`欢迎新伙伴「${st0.name}」！`, "🎊");
+  }, 950);
+}
+
+let gardenTimer = null;
+function renderGarden() {
+  const stage = document.getElementById("garden-stage");
+  stage.querySelectorAll(".garden-pet").forEach(el => el.remove());
+
+  state.ownedPets.forEach((p, idx) => {
+    const el = document.createElement("div");
+    el.className = "garden-pet";
+    el.id = "gpet-" + p.uid;
+    el.style.left = (12 + (idx * 17) % 72) + "%";
+    el.style.top = (44 + (idx * 11) % 36) + "%";
+    el.innerHTML = `<img src="${petImg(p.slug)}" onerror="petFallback(this,'${p.slug}')" alt="${p.name}" draggable="false" /><div class="pet-name-tag">${p.name}</div>`;
+    el.onclick = () => petInteract(el, p);
+    stage.appendChild(el);
+  });
+
+  clearInterval(gardenTimer);
+  gardenTimer = setInterval(() => {
+    state.ownedPets.forEach(p => {
+      const el = document.getElementById("gpet-" + p.uid);
+      if (!el || Math.random() > 0.55) return;
+      const curL = parseFloat(el.style.left) || 20;
+      const nextL = 8 + Math.random() * 78;
+      const nextT = 40 + Math.random() * 42;
+      el.classList.toggle("flip", nextL > curL);
+      el.style.left = nextL + "%";
+      el.style.top = nextT + "%";
+    });
+  }, 2600);
+
+  const grid = document.getElementById("my-pets-grid");
+  if (state.ownedPets.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:26px;">
+      <p style="color:var(--ink-light);">乐园还没有宠物哦，快去领取你的第一颗复古精灵蛋吧！</p>
+      <button class="btn btn-primary" onclick="openEggModal()">🥚 领取第一颗蛋</button>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = state.ownedPets.map(p => {
+    const line = PET_LINES.find(l => l.id === p.lineId);
+    const nextStage = line && line.stages[p.stageIdx + 1];
+    const pct = nextStage ? Math.min(100, Math.round((p.exp / nextStage.req) * 100)) : 100;
+    const canEvo = nextStage && p.exp >= nextStage.req;
+    const isComp = state.companionUid === p.uid;
+    return `<div class="pet-card">
+      <img src="${petImg(p.slug)}" onerror="petFallback(this,'${p.slug}')" alt="${p.name}" draggable="false" />
+      <strong>${p.name}</strong>
+      <div style="font-size:12px; color:var(--ink-light);">${nextStage ? `经验 ${p.exp} / ${nextStage.req}` : "✨ 已达终极形态"}</div>
+      <div class="exp-bar"><div class="exp-fill" style="width:${pct}%"></div></div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:6px;">
+        ${nextStage ? `<button class="btn btn-sm" data-nosfx="1" onclick="feedPet('${p.uid}')">🍑 喂食(+15)</button>` : ""}
+        ${canEvo ? `<button class="btn btn-gold btn-sm" onclick="triggerEvolution('${p.uid}')">✨ 进化</button>` : ""}
+        <button class="btn btn-sm ${isComp?'btn-primary':''}" onclick="setCompanion('${p.uid}')">${isComp?'⭐ 陪伴中':'设为陪伴'}</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function petInteract(el, p) {
+  SFX.pet();
+  el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
+  const lines = ["今日诗韵甚佳！","主人再背一首吧~","好想吃诗韵果！","腹有诗书气自华~","逢考必过，加油！"];
+  spawnParticle(el, "❤️ " + lines[Math.floor(Math.random()*lines.length)], "#b83b2a");
+}
+
+function spawnParticle(anchorEl, text, color) {
+  const stage = document.getElementById("garden-stage");
+  if (!stage || !anchorEl) return;
+  const p = document.createElement("div");
+  p.className = "float-particle";
+  p.textContent = text;
+  p.style.color = color || "#b88a28";
+  p.style.left = anchorEl.style.left;
+  p.style.top = (parseFloat(anchorEl.style.top) - 6) + "%";
+  stage.appendChild(p);
+  setTimeout(() => p.remove(), 1100);
+}
+
+function feedPet(uid) {
+  if (state.candy < 5) { SFX.wrong(); return showToast("诗韵果不足（需 5 个），快去刷题赚取吧！"); }
+  const p = state.ownedPets.find(x => x.uid === uid);
+  if (!p) return;
+  const line = PET_LINES.find(l => l.id === p.lineId);
+  const nextStage = line && line.stages[p.stageIdx + 1];
+  if (!nextStage) return showToast(`「${p.name}」已经达到终极形态啦！`);
+
+  SFX.feed();
+  state.candy -= 5;
+  p.exp += 15;
+  saveState();
+  const el = document.getElementById("gpet-" + uid);
+  if (el) {
+    el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
+    spawnParticle(el, "🍑 +15 EXP", "#b88a28");
+  }
+  if (document.getElementById("view-garden").classList.contains("active")) renderGarden();
+}
+
+function triggerEvolution(uid) {
+  const p = state.ownedPets.find(x => x.uid === uid);
+  const line = PET_LINES.find(l => l.id === p.lineId);
+  const nextStage = line.stages[p.stageIdx + 1];
+  if (!nextStage) return;
+
+  if (nextStage.branches) {
+    openModal(`
+      <h2 style="margin-top:0;">✨ 选择「${p.name}」的进化分支</h2>
+      <div class="pet-grid">
+        ${nextStage.branches.map(b => `
+          <div class="pet-card" style="cursor:pointer;" onclick="executeEvolution('${uid}','${b.slug}','${b.name}')">
+            <img src="${petImg(b.slug)}" onerror="petFallback(this,'${b.slug}')" />
+            <strong>${b.name}</strong>
+            <button class="btn btn-gold btn-sm">进化为它</button>
+          </div>`).join("")}
+      </div>`);
+  } else {
+    executeEvolution(uid, nextStage.slug, nextStage.name);
+  }
+}
+
+function executeEvolution(uid, newSlug, newName) {
+  const p = state.ownedPets.find(x => x.uid === uid);
+  const oldSlug = p.slug, oldName = p.name;
+  SFX.evo();
+  openModal(`
+    <div class="evo-stage">
+      <h2 id="evo-title" style="margin-top:0; color:var(--gold);">✨ 什么？！${oldName} 的样子正在发生变化……</h2>
+      <img id="evo-img" class="evo-img" src="${petImg(oldSlug)}" onerror="petFallback(this,'${oldSlug}')" />
+      <div id="evo-btn" style="margin-top:18px; display:none;">
+        <button class="btn btn-primary" onclick="closeModal(); if(document.getElementById('view-garden').classList.contains('active')) renderGarden();">收下新形态</button>
+      </div>
+    </div>`);
+  setTimeout(() => document.getElementById("evo-img")?.classList.add("evo-flash"), 450);
+  setTimeout(() => {
+    p.stageIdx += 1; p.slug = newSlug; p.name = newName;
+    unlockSlug(newSlug);
+    saveState();
+    const img = document.getElementById("evo-img");
+    if (img) {
+      img.src = petImg(newSlug);
+      img.onerror = () => petFallback(img, newSlug);
+      img.classList.remove("evo-flash");
+    }
+    document.getElementById("evo-title").textContent = `🎉 恭喜！${oldName} 进化成了「${newName}」！`;
+    document.getElementById("evo-btn").style.display = "block";
+  }, 1150);
+}
+
+function setCompanion(uid) {
+  state.companionUid = uid; saveState(); renderGarden();
+  companionInteractVisual("以后由我陪你一起背古诗啦！", "⭐");
+}
+
+function renderPokedex() {
+  const allSlugs = [];
+  let html = "";
+  PET_LINES.forEach(line => {
+    const items = [];
+    line.stages.forEach(st => {
+      if (st.branches) st.branches.forEach(b => items.push(b));
+      else items.push(st);
+    });
+    items.forEach(it => allSlugs.push(it.slug));
+    html += `<div style="margin-bottom:18px;">
+      <div style="font-weight:800; color:var(--cyan); margin-bottom:8px;">${line.name}进化线 ${line.type==='special'?'<span class="m-tag due">7天连签解锁</span>':''}</div>
+      <div class="pet-grid">
+        ${items.map(it => {
+          const unlocked = state.unlockedSlugs.includes(it.slug);
+          return `<div class="pet-card ${unlocked?'':'locked'}">
+            <img src="${petImg(it.slug)}" onerror="petFallback(this,'${it.slug}')" />
+            <strong>${unlocked ? it.name : "？？？"}</strong>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+  });
+  document.getElementById("pokedex-container").innerHTML = html;
+  document.getElementById("pokedex-progress").textContent = `已点亮 ${state.unlockedSlugs.length} / ${allSlugs.length}`;
+}
+
+// =========================================================================
+// 11. 悬浮陪伴宠：点击触发互动效果 + 直接悬浮喂食 + 快捷进化 + 拖拽
+// =========================================================================
+function getCompanionPet() {
+  return state.ownedPets.find(p => p.uid === state.companionUid) || state.ownedPets[0] || null;
+}
+
+function updateCompanionView() {
+  const box = document.getElementById("floating-companion");
+  const img = document.getElementById("companion-img");
+  const expFill = document.getElementById("comp-exp-fill");
+  const evoBtn = document.getElementById("comp-evo-btn");
+  const pet = getCompanionPet();
+  if (!pet) { box.style.display = "none"; return; }
+  box.style.display = "flex";
+  img.src = petImg(pet.slug);
+  img.onerror = () => petFallback(img, pet.slug);
+
+  const line = PET_LINES.find(l => l.id === pet.lineId);
+  const nextStage = line && line.stages[pet.stageIdx + 1];
+  const pct = nextStage ? Math.min(100, Math.round((pet.exp / nextStage.req) * 100)) : 100;
+  if (expFill) expFill.style.width = pct + "%";
+  if (evoBtn) evoBtn.style.display = (nextStage && pet.exp >= nextStage.req) ? "inline-block" : "none";
+}
+
+function companionSay(txt) {
+  const b = document.getElementById("companion-bubble"); if (!b) return;
+  b.textContent = txt;
+  b.classList.add("show");
+  clearTimeout(window._bubTimer);
+  window._bubTimer = setTimeout(() => b.classList.remove("show"), 3200);
+}
+
+function spawnCompanionParticle(text, color = "#b83b2a") {
+  const wrap = document.getElementById("companion-sprite-wrap");
+  if (!wrap) return;
+  const p = document.createElement("div");
+  p.className = "float-particle";
+  p.textContent = text;
+  p.style.color = color;
+  p.style.left = "50%";
+  p.style.top = "0px";
+  p.style.transform = "translateX(-50%)";
+  wrap.appendChild(p);
+  setTimeout(() => p.remove(), 1100);
+}
+
+function companionInteractVisual(msg, emoji = "❤️") {
+  const el = document.getElementById("floating-companion");
+  if (el) {
+    el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
+  }
+  spawnCompanionParticle(emoji);
+  if (msg) companionSay(msg);
+}
+
+function feedCompanionDirect() {
+  const pet = getCompanionPet();
+  if (!pet) return;
+  const line = PET_LINES.find(l => l.id === pet.lineId);
+  const nextStage = line && line.stages[pet.stageIdx + 1];
+  if (!nextStage) {
+    SFX.pet();
+    return companionInteractVisual(`我已经满级啦，陪你一起背古诗！`, "✨");
+  }
+  if (state.candy < 5) {
+    SFX.wrong();
+    return companionSay("诗韵果不够啦(需5个)，再刷几题吧！");
+  }
+  SFX.feed();
+  state.candy -= 5;
+  pet.exp += 15;
+  saveState();
+  const ready = pet.exp >= nextStage.req;
+  companionInteractVisual(ready ? "哇！经验满啦，快点「进化」吧！" : `真好吃！经验 ${pet.exp}/${nextStage.req}`, "🍑 +15 EXP");
+  if (document.getElementById("view-garden").classList.contains("active")) renderGarden();
+}
+
+function evoCompanionDirect() {
+  const pet = getCompanionPet();
+  if (pet) triggerEvolution(pet.uid);
+}
+
+(function initDragCompanion() {
+  const el = document.getElementById("floating-companion");
+  let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+  el.ondragstart = e => { e.preventDefault(); return false; };
+  el.onpointerdown = e => {
+    if (e.target.closest(".companion-dock")) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    dragging = true; moved = false;
+    sx = e.clientX; sy = e.clientY;
+    const r = el.getBoundingClientRect(); ox = r.left; oy = r.top;
+    el.classList.add("dragging");
+    try { el.setPointerCapture(e.pointerId); } catch {}
+  };
+  el.onpointermove = e => {
+    if (!dragging) return;
+    e.preventDefault();
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (moved || Math.abs(dx) + Math.abs(dy) > 5) {
+      moved = true;
+      const maxX = Math.max(6, window.innerWidth - el.offsetWidth - 6);
+      const maxY = Math.max(60, window.innerHeight - el.offsetHeight - 6);
+      el.style.right = "auto"; el.style.bottom = "auto";
+      el.style.left = Math.max(6, Math.min(maxX, ox + dx)) + "px";
+      el.style.top = Math.max(60, Math.min(maxY, oy + dy)) + "px";
+    }
+  };
+  const endDrag = e => {
+    if (!dragging) return;
+    dragging = false;
+    el.classList.remove("dragging");
+    try { el.releasePointerCapture(e.pointerId); } catch {}
+    if (!moved && e.type === "pointerup") {
+      SFX.pet();
+      const lines = [
+        "摸摸头~ 逢考必过，逢考必胜！",
+        "主人今天背的诗真好听！",
+        "点我下面的🍑可以直接喂我吃果子哦~",
+        "长风破浪会有时，直挂云帆济沧海！",
+        "腹有诗书气自华，加油！"
+      ];
+      companionInteractVisual(lines[Math.floor(Math.random() * lines.length)], "❤️");
+    }
+  };
+  el.onpointerup = endDrag;
+  el.onpointercancel = endDrag;
+})();
+
+// =========================================================================
+// 12. Cloudflare 云端同步与存档备份
+// =========================================================================
+function openSyncModal() {
+  openModal(`
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0;">☁️ 云端记忆同步与设置</h2>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div style="background:var(--paper); border:1px solid var(--border); padding:14px; border-radius:12px; margin-bottom:14px;">
+      <strong>Cloudflare D1 (SQLite) 云端同步口令</strong>
+      <p style="font-size:13px; color:var(--ink-light); margin:6px 0 10px;">输入你的专属口令（如：昵称+4位数字），在平板和电脑间同步刷题进度、错题集和宠物。</p>
+      <input id="sync-key-input" class="search-input" style="width:100%; margin-bottom:10px;" value="${state.syncKey||""}" placeholder="例如：qingshan2026" />
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="cloudPush()">⬆️ 上传存档到云端</button>
+        <button class="btn btn-success" onclick="cloudPull()">⬇️ 从云端拉取存档</button>
+      </div>
+    </div>
+    <div style="background:var(--paper); border:1px solid var(--border); padding:14px; border-radius:12px;">
+      <strong>本地备份与调试工具</strong>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn btn-sm" onclick="exportBackup()">📤 导出JSON备份</button>
+        <button class="btn btn-sm" onclick="importBackup()">📥 导入JSON备份</button>
+        <button class="btn btn-sm" onclick="fastForward3Days()">⏩ 测试：快进3天复查</button>
+        <button class="btn btn-sm btn-danger" onclick="resetAll()">🗑️ 清空本地数据</button>
+      </div>
+    </div>
+  `);
+}
+
+async function cloudPush() {
+  const key = (document.getElementById("sync-key-input").value || "").trim();
+  if (key.length < 3) return showToast("口令至少需要 3 个字符");
+  state.syncKey = key; saveState();
+  try {
+    const res = await fetch("/api/sync", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key, data: state })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || "上传失败");
+    SFX.correct(); showToast("✅ 已同步保存到 Cloudflare D1 数据库！");
+  } catch (e) {
+    SFX.wrong(); showToast("云端接口未连接：" + e.message);
+  }
+}
+
+async function cloudPull() {
+  const key = (document.getElementById("sync-key-input").value || "").trim();
+  if (key.length < 3) return showToast("请输入同步口令");
+  try {
+    const res = await fetch(`/api/sync?key=${encodeURIComponent(key)}`);
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || "未找到云端存档");
+    state = Object.assign(defaultState(), json.data, { syncKey: key });
+    saveState(); renderGradeChips(); closeModal();
+    SFX.correct(); showToast("✅ 已从云端恢复全部进度！");
+  } catch (e) {
+    SFX.wrong(); showToast("拉取失败：" + e.message);
+  }
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `shiling_backup_${todayStr()}.json`; a.click();
+}
+function importBackup() {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json";
+  inp.onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        state = Object.assign(defaultState(), JSON.parse(r.result));
+        saveState(); renderGradeChips(); closeModal();
+        SFX.correct(); showToast("✅ 备份导入成功");
+      } catch { SFX.wrong(); showToast("文件格式有误"); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+function fastForward3Days() {
+  [state.mistakesFill, state.mistakesComp, state.mistakesProse].forEach(store => {
+    Object.values(store).forEach(m => { if (m.status === "familiar") m.familiarAt -= THREE_DAYS_MS; });
+  });
+  saveState(); closeModal();
+  showToast("⏩ 所有「熟悉」错题已快进至 3 天到期状态");
+}
+function resetAll() {
+  if (!confirm("确定清空所有本地学习记录和宠物吗？")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState(); saveState(); renderGradeChips(); closeModal();
+  showToast("已重置本地存档");
+}
+
+function openModal(html) {
+  document.getElementById("modal-box").innerHTML = html;
+  document.getElementById("modal-mask").classList.add("open");
+}
+function closeModal() { document.getElementById("modal-mask").classList.remove("open"); }
+
+renderGradeChips();
+updateTopStats();
+if (state.ownedPets.length === 0) {
+  setTimeout(() => openEggModal(), 400);
+}
+</script>
+</body>
+</html>
