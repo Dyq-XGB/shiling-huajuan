@@ -463,12 +463,20 @@
     70% { transform: translateY(-4px) scale(0.96); }
   }
   .companion-bubble {
+    position: absolute; bottom: calc(100% + 6px); left: 50%;
+    width: max-content; max-width: 196px;
     background: rgba(252,250,242,0.97); border: 1.5px solid var(--cyan); color: var(--ink);
     padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;
-    max-width: 200px; text-align: center; margin-bottom: 6px; box-shadow: var(--shadow);
-    opacity: 0; transform: translateY(6px); transition: .22s; pointer-events: none;
+    text-align: center; box-shadow: var(--shadow);
+    opacity: 0; transform: translate(-50%, 6px); transition: opacity .22s, transform .22s;
+    pointer-events: none; z-index: 65;
   }
-  .companion-bubble.show { opacity: 1; transform: translateY(0); }
+  .companion-bubble.show { opacity: 1; transform: translate(-50%, 0); }
+  .companion-bubble.align-left { left: 0; transform: translate(0, 6px); }
+  .companion-bubble.align-left.show { transform: translate(0, 0); }
+  .companion-bubble.align-right { left: auto; right: 0; transform: translate(0, 6px); }
+  .companion-bubble.align-right.show { transform: translate(0, 0); }
+  .companion-bubble.pos-bottom { bottom: auto; top: calc(100% + 6px); }
   .companion-dock {
     display: flex; gap: 5px; align-items: center; margin-top: 4px;
     background: rgba(252,250,242,0.94); border: 1px solid var(--border);
@@ -2215,7 +2223,8 @@ function executeEvolution(uid, newSlug, newName) {
 function setCompanion(uid) {
   state.companionUid = uid;
   state.companionRecalled = false;
-  saveState(); renderGarden();
+  saveState();
+  clampCompanionToViewport(); renderGarden();
   companionInteractVisual("以后由我陪你一起背古诗啦！", "⭐");
 }
 
@@ -2406,9 +2415,36 @@ function releaseCompanion() {
   }, 560);
 }
 
+function updateBubblePlacement() {
+  const el = document.getElementById("floating-companion");
+  const b = document.getElementById("companion-bubble");
+  if (!el || !b) return;
+  const r = el.getBoundingClientRect();
+  b.classList.remove("align-left", "align-right", "pos-bottom");
+  if (r.left < 95) b.classList.add("align-left");
+  else if (window.innerWidth - r.right < 95) b.classList.add("align-right");
+  if (r.top < 75) b.classList.add("pos-bottom");
+}
+
+function clampCompanionToViewport() {
+  const el = document.getElementById("floating-companion");
+  if (!el || el.style.display === "none") return;
+  if (el.style.left && el.style.left !== "auto") {
+    const pad = 2;
+    const maxX = Math.max(pad, window.innerWidth - el.offsetWidth - pad);
+    const maxY = Math.max(pad, window.innerHeight - el.offsetHeight - pad);
+    const curL = parseFloat(el.style.left) || pad;
+    const curT = parseFloat(el.style.top) || pad;
+    el.style.left = Math.max(pad, Math.min(maxX, curL)) + "px";
+    el.style.top = Math.max(pad, Math.min(maxY, curT)) + "px";
+  }
+  updateBubblePlacement();
+}
+
 function companionSay(txt) {
   const b = document.getElementById("companion-bubble"); if (!b) return;
   b.textContent = txt;
+  updateBubblePlacement();
   b.classList.add("show");
   clearTimeout(window._bubTimer);
   window._bubTimer = setTimeout(() => b.classList.remove("show"), 3200);
@@ -2484,11 +2520,13 @@ function evoCompanionDirect() {
     const dx = e.clientX - sx, dy = e.clientY - sy;
     if (moved || Math.abs(dx) + Math.abs(dy) > 5) {
       moved = true;
-      const maxX = Math.max(6, window.innerWidth - el.offsetWidth - 6);
-      const maxY = Math.max(60, window.innerHeight - el.offsetHeight - 6);
+      const pad = 2;
+      const maxX = Math.max(pad, window.innerWidth - el.offsetWidth - pad);
+      const maxY = Math.max(pad, window.innerHeight - el.offsetHeight - pad);
       el.style.right = "auto"; el.style.bottom = "auto";
-      el.style.left = Math.max(6, Math.min(maxX, ox + dx)) + "px";
-      el.style.top = Math.max(60, Math.min(maxY, oy + dy)) + "px";
+      el.style.left = Math.max(pad, Math.min(maxX, ox + dx)) + "px";
+      el.style.top = Math.max(pad, Math.min(maxY, oy + dy)) + "px";
+      updateBubblePlacement();
     }
   };
   const endDrag = e => {
@@ -2514,6 +2552,7 @@ function evoCompanionDirect() {
   };
   el.onpointerup = endDrag;
   el.onpointercancel = endDrag;
+  window.addEventListener("resize", clampCompanionToViewport);
 })();
 
 // =========================================================================
