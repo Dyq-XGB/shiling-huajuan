@@ -339,25 +339,38 @@
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
 
-  /* 宠物乐园 & 图鉴 & 复古像素蛋 */
+  /* 宠物乐园（新中式水墨庭院）& 图鉴 & 复古像素蛋 */
   .garden-stage {
-    position: relative; width: 100%; height: 340px; border-radius: 16px; overflow: hidden;
+    position: relative; width: 100%; height: 360px; border-radius: 16px; overflow: hidden;
     border: 2px solid var(--border);
-    background: linear-gradient(180deg, #dcebe6 0%, #eef4ea 52%, #cfe0c2 52%, #b9d2a7 100%);
+    background: linear-gradient(180deg, #d7eae6 0%, #eff2e4 44%, #dde8cc 56%, #c1d9ae 82%, #a8c793 100%);
+    box-shadow: inset 0 0 36px rgba(47, 93, 98, 0.10);
     margin-bottom: 16px;
   }
-  .garden-hill {
-    position: absolute; bottom: 44%; left: -10%; width: 65%; height: 90px;
-    background: rgba(47, 93, 98, 0.14); border-radius: 50%;
+  .garden-bg-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
   }
-  .garden-hill2 {
-    position: absolute; bottom: 44%; right: -8%; width: 55%; height: 110px;
-    background: rgba(47, 93, 98, 0.1); border-radius: 50%;
+  .garden-petal {
+    position: absolute; width: 8px; height: 6px; border-radius: 70% 30% 70% 30%;
+    background: rgba(242, 169, 174, 0.82); pointer-events: none; z-index: 4;
+    animation: petalDrift linear infinite;
+  }
+  @keyframes petalDrift {
+    0% { transform: translate(0, -10px) rotate(0deg); opacity: 0; }
+    12% { opacity: 0.9; }
+    85% { opacity: 0.85; }
+    100% { transform: translate(-75px, 340px) rotate(320deg); opacity: 0; }
   }
   .garden-pet {
-    position: absolute; cursor: pointer; user-select: none;
+    position: absolute; cursor: pointer; user-select: none; z-index: 6;
     display: flex; flex-direction: column; align-items: center;
     transition: left 2.4s linear, top 2.4s linear;
+  }
+  .pet-ground-shadow {
+    width: 44px; height: 10px; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(43, 56, 38, 0.28) 0%, transparent 72%);
+    margin-top: -6px; pointer-events: none;
   }
   .garden-pet img {
     height: 74px; width: auto; image-rendering: pixelated;
@@ -477,6 +490,48 @@
     overflow: hidden; margin-top: 2px;
   }
   .comp-mini-exp-fill { height: 100%; background: var(--gold); transition: width .3s; }
+  .floating-companion.recalling #companion-img {
+    transform: scale(0.08) translateY(10px);
+    filter: brightness(3.5) sepia(1) hue-rotate(-55deg) saturate(9) drop-shadow(0 0 18px #ff4d4d);
+    opacity: 0;
+    transition: transform .36s ease-in, filter .25s, opacity .36s;
+  }
+  .floating-companion.releasing #companion-img {
+    animation: petReleasePop .52s cubic-bezier(.22, 1.4, .36, 1);
+  }
+  @keyframes petReleasePop {
+    0% { transform: scale(0.1); filter: brightness(6) drop-shadow(0 0 22px #fff3b0); opacity: 0; }
+    55% { transform: scale(1.18); filter: brightness(2) drop-shadow(0 0 14px #fff3b0); opacity: 1; }
+    100% { transform: scale(1); filter: drop-shadow(0 6px 10px rgba(0,0,0,0.22)); opacity: 1; }
+  }
+  .companion-ball-view {
+    display: none; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .pokeball-float-svg {
+    width: 48px; height: 48px; image-rendering: pixelated; pointer-events: none;
+    filter: drop-shadow(0 6px 8px rgba(43,39,35,0.28));
+    transition: transform .2s;
+  }
+  .companion-ball-view.settle .pokeball-float-svg {
+    animation: ballWobble .65s ease;
+  }
+  @keyframes ballWobble {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-18deg); }
+    50% { transform: rotate(15deg); }
+    75% { transform: rotate(-8deg); }
+  }
+  .companion-ball-tag {
+    background: rgba(252,250,242,0.92); border: 1px solid var(--border);
+    padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    color: var(--ink-light); pointer-events: none;
+  }
+  .thrown-pokeball {
+    position: fixed; z-index: 95; pointer-events: none; display: none;
+    width: 42px; height: 42px; margin-left: -21px; margin-top: -21px;
+    transition: left .36s cubic-bezier(.22,.61,.36,1), top .36s cubic-bezier(.25,.1,.25,1), transform .36s linear;
+  }
+  .thrown-pokeball svg { width: 100%; height: 100%; image-rendering: pixelated; }
 
   /* 弹窗与进化舞台 */
   .modal-mask {
@@ -523,6 +578,7 @@
       <div class="pill pill-btn" onclick="openEggModal()">🥚 领蛋/兑换 <span class="badge-num" id="stat-eggs" style="display:none">0</span></div>
       <div class="pill pill-btn" id="sound-toggle-btn" onclick="toggleSound()">🔊 音效开</div>
       <div class="pill pill-btn" onclick="openSyncModal()">☁️ 同步设置</div>
+      <div class="pill pill-btn" id="pokeball-toggle-btn" data-nosfx="1" onclick="toggleCompanionBall()">🔴 收回精灵</div>
     </div>
   </div>
 
@@ -636,8 +692,90 @@
         <span style="font-size:13px; color:var(--gold);">🍑 剩余诗韵果：<strong id="garden-candy">0</strong></span>
       </div>
       <div class="garden-stage" id="garden-stage">
-        <div class="garden-hill"></div>
-        <div class="garden-hill2"></div>
+        <svg class="garden-bg-svg" viewBox="0 0 900 360" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#87a6a1" stop-opacity="0.52"/>
+              <stop offset="100%" stop-color="#dfebe6" stop-opacity="0.08"/>
+            </linearGradient>
+            <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5c827d" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#cde0ca" stop-opacity="0.18"/>
+            </linearGradient>
+            <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff4d2" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#f7dca4" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#f7dca4" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- 暖日与流云 -->
+          <circle cx="715" cy="68" r="58" fill="url(#sunGlow)"/>
+          <circle cx="715" cy="68" r="24" fill="#f7e3b2" opacity="0.88"/>
+          <path d="M120,66 Q142,52 168,62 Q190,54 212,68 Q170,74 120,66 Z" fill="#ffffff" opacity="0.55"/>
+          <path d="M470,48 Q496,35 524,45 Q548,38 568,51 Q518,56 470,48 Z" fill="#ffffff" opacity="0.48"/>
+          <!-- 远山层峦 -->
+          <path d="M0,192 Q130,108 265,160 T560,136 T900,175 L900,220 L0,220 Z" fill="url(#mtnFar)"/>
+          <path d="M0,210 Q180,142 355,188 T710,148 T900,196 L900,230 L0,230 Z" fill="url(#mtnNear)"/>
+          <!-- 远景中式小亭 -->
+          <g transform="translate(650, 124)" opacity="0.62" fill="#3e5b5a">
+            <path d="M2,24 Q24,10 46,24 L40,26 L8,26 Z"/>
+            <path d="M8,15 Q24,2 40,15 L35,17 L13,17 Z"/>
+            <rect x="23" y="0" width="2" height="6"/>
+            <rect x="13" y="26" width="3" height="17"/>
+            <rect x="32" y="26" width="3" height="17"/>
+            <rect x="8" y="42" width="32" height="4" rx="1"/>
+          </g>
+          <!-- 水墨湖畔与柔缓草坡 -->
+          <path d="M0,204 Q240,190 480,206 T900,198 L900,360 L0,360 Z" fill="#cde0bc"/>
+          <path d="M0,240 Q280,218 540,242 T900,228 L900,360 L0,360 Z" fill="#b7d39f" opacity="0.72"/>
+          <!-- 庭院青石小径 -->
+          <path d="M410,360 Q430,305 470,275 Q515,244 485,204 L518,204 Q556,246 518,284 Q482,318 475,360 Z" fill="#e6dfc9" opacity="0.72"/>
+          <ellipse cx="468" cy="332" rx="22" ry="7" fill="#d9cfb4" opacity="0.7"/>
+          <ellipse cx="486" cy="300" rx="19" ry="6" fill="#d9cfb4" opacity="0.68"/>
+          <ellipse cx="502" cy="268" rx="16" ry="5" fill="#d9cfb4" opacity="0.65"/>
+          <ellipse cx="502" cy="238" rx="13" ry="4" fill="#d9cfb4" opacity="0.58"/>
+          <!-- 左侧墨竹 -->
+          <g stroke="#3e6858" stroke-linecap="round" opacity="0.78">
+            <path d="M44,360 Q48,250 38,110" stroke-width="4.5" fill="none"/>
+            <path d="M68,360 Q72,270 80,155" stroke-width="3.5" fill="none"/>
+            <path d="M24,360 Q28,290 18,195" stroke-width="3" fill="none"/>
+          </g>
+          <g fill="#4f8069" opacity="0.82">
+            <ellipse cx="26" cy="148" rx="16" ry="4" transform="rotate(-24 26 148)"/>
+            <ellipse cx="56" cy="136" rx="15" ry="3.8" transform="rotate(20 56 136)"/>
+            <ellipse cx="62" cy="182" rx="17" ry="4" transform="rotate(-18 62 182)"/>
+            <ellipse cx="94" cy="176" rx="15" ry="3.8" transform="rotate(24 94 176)"/>
+            <ellipse cx="30" cy="224" rx="15" ry="3.8" transform="rotate(-28 30 224)"/>
+          </g>
+          <!-- 右侧桃花枝 -->
+          <path d="M900,120 Q830,138 785,172 Q760,190 735,186" stroke="#6f4e3d" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.78"/>
+          <path d="M842,140 Q815,112 785,108" stroke="#6f4e3d" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.72"/>
+          <g fill="#f09ca6" opacity="0.88">
+            <circle cx="786" cy="108" r="6"/><circle cx="798" cy="116" r="5"/>
+            <circle cx="822" cy="134" r="6.5"/><circle cx="774" cy="174" r="6"/>
+            <circle cx="748" cy="184" r="5.5"/><circle cx="734" cy="186" r="5"/>
+            <circle cx="862" cy="130" r="6"/><circle cx="810" cy="162" r="5"/>
+          </g>
+          <!-- 草地小花与石灯笼 -->
+          <g transform="translate(152, 206)" opacity="0.75">
+            <rect x="6" y="20" width="12" height="16" rx="2" fill="#8f897b"/>
+            <rect x="2" y="34" width="20" height="5" rx="1" fill="#777164"/>
+            <rect x="4" y="10" width="16" height="10" rx="1" fill="#a8a190"/>
+            <rect x="8" y="12" width="8" height="6" fill="#ffefc2"/>
+            <path d="M0,11 Q12,0 24,11 Z" fill="#6f695d"/>
+          </g>
+          <g opacity="0.85">
+            <circle cx="195" cy="312" r="3" fill="#fff7d6"/><circle cx="204" cy="318" r="2.5" fill="#f3a6b0"/>
+            <circle cx="322" cy="272" r="2.5" fill="#fff7d6"/><circle cx="640" cy="296" r="3" fill="#f3a6b0"/>
+            <circle cx="654" cy="304" r="2.5" fill="#fff7d6"/><circle cx="776" cy="274" r="3" fill="#fff7d6"/>
+            <circle cx="792" cy="284" r="2.5" fill="#f3a6b0"/>
+          </g>
+        </svg>
+        <div class="garden-petal" style="left:78%; top:-8px; animation-duration:7.5s; animation-delay:0s;"></div>
+        <div class="garden-petal" style="left:62%; top:-8px; animation-duration:9.2s; animation-delay:2.1s;"></div>
+        <div class="garden-petal" style="left:88%; top:-8px; animation-duration:8.4s; animation-delay:4.2s;"></div>
+        <div class="garden-petal" style="left:45%; top:-8px; animation-duration:10.5s; animation-delay:1.3s;"></div>
+        <div class="garden-petal" style="left:30%; top:-8px; animation-duration:8.8s; animation-delay:3.5s;"></div>
       </div>
       <div class="pet-grid" id="my-pets-grid"></div>
     </div>
@@ -656,18 +794,25 @@
 
 </main>
 
-<!-- 悬浮陪伴宠（点击互动 + 直接悬浮喂食 + 进化） -->
-<div class="floating-companion" id="floating-companion" title="可拖动，点击宠物互动，点击下方快捷喂食">
+<!-- 悬浮陪伴宠 / 可拖拽精灵球 -->
+<div class="floating-companion" id="floating-companion" title="可拖动；点击宠物互动，收回后可拖动精灵球或点击放出">
   <div class="companion-bubble" id="companion-bubble">一起背古诗吧！</div>
-  <div class="companion-sprite-wrap" id="companion-sprite-wrap">
-    <img id="companion-img" src="./img/bulbasaur.gif" alt="陪伴宠" draggable="false" />
+  <div id="companion-pet-view" style="display:flex; flex-direction:column; align-items:center;">
+    <div class="companion-sprite-wrap" id="companion-sprite-wrap">
+      <img id="companion-img" src="./img/bulbasaur.gif" alt="陪伴宠" draggable="false" />
+    </div>
+    <div class="comp-mini-exp" title="陪伴宠经验进度"><div class="comp-mini-exp-fill" id="comp-exp-fill" style="width:0%"></div></div>
+    <div class="companion-dock" id="companion-dock" onpointerdown="event.stopPropagation()">
+      <button class="comp-mini-btn" data-nosfx="1" onclick="feedCompanionDirect()">🍑 喂食</button>
+      <button class="comp-mini-btn evo" id="comp-evo-btn" data-nosfx="1" style="display:none" onclick="evoCompanionDirect()">✨ 进化</button>
+    </div>
   </div>
-  <div class="comp-mini-exp" title="陪伴宠经验进度"><div class="comp-mini-exp-fill" id="comp-exp-fill" style="width:0%"></div></div>
-  <div class="companion-dock" id="companion-dock" onpointerdown="event.stopPropagation()">
-    <button class="comp-mini-btn" data-nosfx="1" onclick="feedCompanionDirect()">🍑 喂食</button>
-    <button class="comp-mini-btn evo" id="comp-evo-btn" data-nosfx="1" style="display:none" onclick="evoCompanionDirect()">✨ 进化</button>
+  <div class="companion-ball-view" id="companion-ball-view" title="可拖动位置，点击放出精灵">
+    <div id="companion-ball-icon"></div>
+    <div class="companion-ball-tag">点我放出</div>
   </div>
 </div>
+<div class="thrown-pokeball" id="thrown-pokeball"></div>
 
 <!-- 通用弹窗（全诗查阅 / 领蛋与兑换码 / 同步设置 / 进化舞台） -->
 <div class="modal-mask" id="modal-mask" onclick="if(event.target===this) closeModal()">
@@ -754,6 +899,18 @@ const SFX = (() => {
       const times = [0, 0.1, 0.2, 0.32, 0.42, 0.54];
       const durs  = [0.09, 0.09, 0.11, 0.09, 0.11, 0.35];
       notes.forEach((n, i) => tone(n, times[i], durs[i], "square", 0.075));
+    },
+    recall() {
+      // 投掷精灵球 + 收入红光音效
+      tone(520, 0, 0.09, "triangle", 0.08, 880);
+      tone(840, 0.16, 0.18, "sine", 0.09, 260);
+      tone(320, 0.34, 0.08, "square", 0.06, 440);
+    },
+    release() {
+      // 精灵球弹开 + 精灵登场音效
+      tone(380, 0, 0.07, "square", 0.07, 680);
+      tone(680, 0.07, 0.12, "triangle", 0.09, 1180);
+      tone(980, 0.19, 0.14, "sine", 0.08, 1320);
     }
   };
 })();
@@ -916,6 +1073,7 @@ function defaultState() {
     ownedPets: [],
     unlockedSlugs: [],
     companionUid: "",
+    companionRecalled: false,
     syncKey: ""
   };
 }
@@ -1916,7 +2074,7 @@ function renderGarden() {
     el.id = "gpet-" + p.uid;
     el.style.left = (12 + (idx * 17) % 72) + "%";
     el.style.top = (44 + (idx * 11) % 36) + "%";
-    el.innerHTML = `<img src="${petImg(p.slug)}" onerror="petFallback(this,'${p.slug}')" alt="${p.name}" draggable="false" /><div class="pet-name-tag">${p.name}</div>`;
+    el.innerHTML = `<img src="${petImg(p.slug)}" onerror="petFallback(this,'${p.slug}')" alt="${p.name}" draggable="false" /><div class="pet-ground-shadow"></div><div class="pet-name-tag">${p.name}</div>`;
     el.onclick = () => petInteract(el, p);
     stage.appendChild(el);
   });
@@ -2055,7 +2213,9 @@ function executeEvolution(uid, newSlug, newName) {
 }
 
 function setCompanion(uid) {
-  state.companionUid = uid; saveState(); renderGarden();
+  state.companionUid = uid;
+  state.companionRecalled = false;
+  saveState(); renderGarden();
   companionInteractVisual("以后由我陪你一起背古诗啦！", "⭐");
 }
 
@@ -2093,22 +2253,157 @@ function getCompanionPet() {
   return state.ownedPets.find(p => p.uid === state.companionUid) || state.ownedPets[0] || null;
 }
 
+function pixelPokeballSvg(cls = "pokeball-float-svg") {
+  return `<svg class="${cls}" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="1" width="6" height="1" fill="#2b2723"/>
+    <rect x="3" y="2" width="2" height="1" fill="#2b2723"/><rect x="11" y="2" width="2" height="1" fill="#2b2723"/>
+    <rect x="2" y="3" width="1" height="2" fill="#2b2723"/><rect x="13" y="3" width="1" height="2" fill="#2b2723"/>
+    <rect x="1" y="5" width="1" height="6" fill="#2b2723"/><rect x="14" y="5" width="1" height="6" fill="#2b2723"/>
+    <rect x="2" y="11" width="1" height="2" fill="#2b2723"/><rect x="13" y="11" width="1" height="2" fill="#2b2723"/>
+    <rect x="3" y="13" width="2" height="1" fill="#2b2723"/><rect x="11" y="13" width="2" height="1" fill="#2b2723"/>
+    <rect x="5" y="14" width="6" height="1" fill="#2b2723"/>
+    <!-- 上半红壳 -->
+    <rect x="5" y="2" width="6" height="1" fill="#d9453a"/>
+    <rect x="3" y="3" width="10" height="2" fill="#d9453a"/>
+    <rect x="2" y="5" width="12" height="2" fill="#d9453a"/>
+    <rect x="4" y="3" width="2" height="1" fill="#ff9a92"/>
+    <rect x="3" y="4" width="1" height="1" fill="#ff9a92"/>
+    <!-- 下半白壳 -->
+    <rect x="2" y="9" width="12" height="2" fill="#fcfaf2"/>
+    <rect x="3" y="11" width="10" height="2" fill="#fcfaf2"/>
+    <rect x="5" y="13" width="6" height="1" fill="#e6dfc8"/>
+    <rect x="11" y="11" width="2" height="2" fill="#e6dfc8"/>
+    <!-- 中间黑带与按钮 -->
+    <rect x="2" y="7" width="12" height="2" fill="#2b2723"/>
+    <rect x="6" y="6" width="4" height="4" fill="#2b2723"/>
+    <rect x="7" y="7" width="2" height="2" fill="#ffffff"/>
+  </svg>`;
+}
+
+let isBallAnimating = false;
 function updateCompanionView() {
   const box = document.getElementById("floating-companion");
+  const petView = document.getElementById("companion-pet-view");
+  const ballView = document.getElementById("companion-ball-view");
+  const ballIcon = document.getElementById("companion-ball-icon");
+  const toggleBtn = document.getElementById("pokeball-toggle-btn");
   const img = document.getElementById("companion-img");
   const expFill = document.getElementById("comp-exp-fill");
   const evoBtn = document.getElementById("comp-evo-btn");
   const pet = getCompanionPet();
-  if (!pet) { box.style.display = "none"; return; }
-  box.style.display = "flex";
-  img.src = petImg(pet.slug);
-  img.onerror = () => petFallback(img, pet.slug);
 
-  const line = PET_LINES.find(l => l.id === pet.lineId);
-  const nextStage = line && line.stages[pet.stageIdx + 1];
-  const pct = nextStage ? Math.min(100, Math.round((pet.exp / nextStage.req) * 100)) : 100;
-  if (expFill) expFill.style.width = pct + "%";
-  if (evoBtn) evoBtn.style.display = (nextStage && pet.exp >= nextStage.req) ? "inline-block" : "none";
+  if (!pet) {
+    box.style.display = "none";
+    if (toggleBtn) toggleBtn.style.display = "none";
+    return;
+  }
+  box.style.display = "flex";
+  if (toggleBtn) {
+    toggleBtn.style.display = "flex";
+    toggleBtn.textContent = state.companionRecalled ? "⚪ 放出精灵" : "🔴 收回精灵";
+  }
+  if (ballIcon && !ballIcon.innerHTML) ballIcon.innerHTML = pixelPokeballSvg();
+
+  if (state.companionRecalled) {
+    if (petView) petView.style.display = "none";
+    if (ballView) ballView.style.display = "flex";
+  } else {
+    if (petView) petView.style.display = "flex";
+    if (ballView) ballView.style.display = "none";
+    img.src = petImg(pet.slug);
+    img.onerror = () => petFallback(img, pet.slug);
+    const line = PET_LINES.find(l => l.id === pet.lineId);
+    const nextStage = line && line.stages[pet.stageIdx + 1];
+    const pct = nextStage ? Math.min(100, Math.round((pet.exp / nextStage.req) * 100)) : 100;
+    if (expFill) expFill.style.width = pct + "%";
+    if (evoBtn) evoBtn.style.display = (nextStage && pet.exp >= nextStage.req) ? "inline-block" : "none";
+  }
+}
+
+function toggleCompanionBall() {
+  const pet = getCompanionPet();
+  if (!pet || isBallAnimating) return;
+  if (state.companionRecalled) releaseCompanion();
+  else recallCompanion();
+}
+
+function recallCompanion() {
+  const box = document.getElementById("floating-companion");
+  const btn = document.getElementById("pokeball-toggle-btn");
+  const thrown = document.getElementById("thrown-pokeball");
+  const ballView = document.getElementById("companion-ball-view");
+  const pet = getCompanionPet();
+  if (!box || !thrown || !pet) return;
+
+  isBallAnimating = true;
+  SFX.recall();
+  companionSay("先回精灵球休息啦，随时叫我哦~");
+
+  const startRect = btn ? btn.getBoundingClientRect() : { left: window.innerWidth - 60, top: 20, width: 40, height: 20 };
+  const targetRect = box.getBoundingClientRect();
+  const startX = startRect.left + startRect.width / 2;
+  const startY = startRect.top + startRect.height / 2;
+  const targetX = targetRect.left + targetRect.width / 2;
+  const targetY = targetRect.top + targetRect.height / 2;
+
+  thrown.innerHTML = pixelPokeballSvg("");
+  thrown.style.transition = "none";
+  thrown.style.left = startX + "px";
+  thrown.style.top = startY + "px";
+  thrown.style.transform = "rotate(0deg) scale(0.75)";
+  thrown.style.display = "block";
+  void thrown.offsetWidth;
+
+  thrown.style.transition = "left .36s cubic-bezier(.22,.61,.36,1), top .36s cubic-bezier(.25,.1,.25,1), transform .36s linear";
+  thrown.style.left = targetX + "px";
+  thrown.style.top = targetY + "px";
+  thrown.style.transform = "rotate(540deg) scale(1.1)";
+
+  setTimeout(() => {
+    box.classList.add("recalling");
+  }, 190);
+
+  setTimeout(() => {
+    thrown.style.display = "none";
+    box.classList.remove("recalling");
+    state.companionRecalled = true;
+    saveState();
+    if (ballView) {
+      ballView.classList.remove("settle");
+      void ballView.offsetWidth;
+      ballView.classList.add("settle");
+    }
+    isBallAnimating = false;
+  }, 540);
+}
+
+function releaseCompanion() {
+  const box = document.getElementById("floating-companion");
+  const pet = getCompanionPet();
+  if (!box || !pet) return;
+
+  isBallAnimating = true;
+  SFX.release();
+  state.companionRecalled = false;
+  saveState();
+
+  box.classList.remove("releasing");
+  void box.offsetWidth;
+  box.classList.add("releasing");
+
+  const greetings = [
+    `你好呀！${pet.name}出来陪你背诗啦！`,
+    `我回来啦！今天也要逢考必过哦！`,
+    `哈喽主人~ 准备好开始修炼了吗？`,
+    `久等啦！${pet.name}元气满满登场！`
+  ];
+  setTimeout(() => {
+    companionInteractVisual(greetings[Math.floor(Math.random() * greetings.length)], "👋");
+  }, 160);
+  setTimeout(() => {
+    box.classList.remove("releasing");
+    isBallAnimating = false;
+  }, 560);
 }
 
 function companionSay(txt) {
@@ -2202,6 +2497,10 @@ function evoCompanionDirect() {
     el.classList.remove("dragging");
     try { el.releasePointerCapture(e.pointerId); } catch {}
     if (!moved && e.type === "pointerup") {
+      if (state.companionRecalled) {
+        releaseCompanion();
+        return;
+      }
       SFX.pet();
       const lines = [
         "摸摸头~ 逢考必过，逢考必胜！",
